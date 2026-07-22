@@ -1,0 +1,62 @@
+{
+    "arch": "riscv64",
+    "data-layout": "e-m:e-p:64:64-i64:64-i128:128-n64-S128",
+    "linker-flavor": "lld",
+    "linker": "rust-lld",
+    "llvm-target": "riscv64gc-unknown-syro",
+    "max-atomic-width": 64,
+    "metadata": {
+        "description": "Syro OS RISC-V user-space target",
+        "vendor": "syro"
+    },
+    "os": "syro",
+    "target-endian": "little",
+    "target-pointer-width": "64",
+    "target-family": ["unix", "syro"],
+    "target-c-int-width": "32",
+    "env": "gnu",
+    "vendor": "syro",
+    "arch": "riscv64",
+    "cpu": "generic",
+    "features": "+m,+a,+f,+d,+c",
+    "panic-strategy": "unwind",
+    "dynamic-linking": false,
+    "executables": true,
+    "relocation-model": "pic",
+    "code-model": "medium",
+    "tls-model": "initial-exec",
+    "position-independent-executables": true,
+    "has-rpath": false,
+    "no-default-libraries": false,
+    "default-hidden-visibility": false,
+    "is-builtin": false,
+    "linker-is-gnu": true,
+    "allow-asm": true,
+    "obj-is-bitcode": false,
+    "requires-uwtable": true,
+    "pre-link-args": {
+        "lld": [
+            "--no-rosegment",
+            "--gc-sections"
+        ]
+    },
+    "post-link-args": {
+        "lld": []
+    },
+    "link-args": [
+        "-lc",
+        "-lgcc",
+        "-lssp_nonshared",
+        "-lm"
+    ],
+    "exe-suffix": "",
+    "dll-prefix": "lib",
+    "dll-suffix": ".so",
+    "main-needs-argc-argv": true,
+    "support-argv0-removal": false,
+    "has-elf-tls": true,
+    "has-thread-local": true,
+    "relro-level": "full",
+    "stack-probes": "inline",
+    "target_abi": "gnu"
+}

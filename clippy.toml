@@ -1,0 +1,118 @@
+# Syro OS Clippy configuration
+
+# Overall lint levels
+warn = [
+    "clippy::pedantic",
+    "clippy::nursery",
+    "clippy::cargo",
+]
+
+# Deny critical lints
+deny = [
+    "clippy::unwrap_used",
+    "clippy::expect_used",
+    "clippy::panic",
+    "clippy::string_slice",
+    "clippy::integer_arithmetic",
+    "clippy::float_arithmetic",
+    "clippy::dbg_macro",
+    "clippy::todo",
+    "clippy::unimplemented",
+    "clippy::indexing_slicing",
+]
+
+# Allow specific lints
+allow = [
+    "clippy::module_name_repetitions",
+    "clippy::missing_errors_doc",
+    "clippy::missing_panics_doc",
+    "clippy::too_many_lines",
+    "clippy::cast_lossless",
+]
+
+# Disable specific lints for kernel
+[target.x86_64-unknown-syro-kernel]
+allow = [
+    "clippy::integer_arithmetic",
+    "clippy::float_arithmetic",
+    "clippy::unwrap_used",
+]
+
+# MSRV
+msrv = "1.80"
+
+# Configuration
+avoid-breaking-exported-api = false
+doc-valid-idents = ["Syro", "OS"]
+max-fn-params = 10
+max-struct-fields = 20
+max-trait-bounds = 3
+max-filesize = 1000000  # 1MB
+
+# Disallow certain types
+disallowed-types = [
+    "std::collections::HashMap",
+    "std::collections::HashSet",
+    "std::collections::BTreeMap",
+    "std::collections::BTreeSet",
+]
+
+# Suggest alternatives
+suggestions = [
+    "std::collections::HashMap -> hashbrown::HashMap",
+    "std::collections::HashSet -> hashbrown::HashSet",
+]
+
+# Check for unsafe code
+check-unsafe = true
+
+# Check for missing SAFETY comments
+check-safety-docs = true
+
+# Check for missing inline
+check-inline = true
+
+# Check for missing debug implementations
+check-debug = true
+
+# Check for missing default implementations
+check-default = true
+
+# Check for missing hash implementations
+check-hash = true
+
+# Check for missing partial eq implementations
+check-partial-eq = true
+
+# Check for missing eq implementations
+check-eq = true
+
+# Check for missing ord implementations
+check-ord = true
+
+# Check for missing partial ord implementations
+check-partial-ord = true
+
+# Check for missing copy implementations
+check-copy = true
+
+# Check for missing clone implementations
+check-clone = true
+
+# Check for missing send implementations
+check-send = true
+
+# Check for missing sync implementations
+check-sync = true
+
+# Check for missing sized implementations
+check-sized = true
+
+# Check for missing un sized implementations
+check-unsized = true
+
+# Check for missing marker implementations
+check-marker = true
+
+# Check for missing structural implementations
+check-structural = true

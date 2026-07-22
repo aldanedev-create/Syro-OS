@@ -1,0 +1,313 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "https://syro-os.org/schemas/syropkg.schema.json",
+    "title": "Syro OS Package Schema",
+    "description": "Schema for Syro OS .syropkg package files",
+    "type": "object",
+    "required": [
+        "magic",
+        "version",
+        "manifest",
+        "signature",
+        "files"
+    ],
+    "properties": {
+        "magic": {
+            "type": "string",
+            "pattern": "^SYRO$",
+            "description": "Package magic number (SYRO)"
+        },
+        "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 255,
+            "description": "Package format version"
+        },
+        "manifest": {
+            "type": "object",
+            "description": "Package manifest",
+            "required": ["id", "name", "version"],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9._-]+$",
+                    "description": "Package ID (unique identifier)"
+                },
+                "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "Package name"
+                },
+                "version": {
+                    "type": "string",
+                    "pattern": "^\\d+\\.\\d+\\.\\d+$",
+                    "description": "Package version (semver)"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": ["application", "library", "system", "driver", "theme", "language_pack", "extension"],
+                    "description": "Package type"
+                },
+                "architecture": {
+                    "type": "string",
+                    "enum": ["x86_64", "aarch64", "riscv64", "any"],
+                    "description": "Target architecture"
+                },
+                "description": {
+                    "type": "string",
+                    "maxLength": 512,
+                    "description": "Package description"
+                },
+                "author": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "description": "Package author"
+                },
+                "license": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Package license"
+                },
+                "homepage": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Package homepage URL"
+                },
+                "repository": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Package repository URL"
+                },
+                "dependencies": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["id", "version"],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "pattern": "^[a-zA-Z0-9._-]+$",
+                                "description": "Dependency package ID"
+                            },
+                            "version": {
+                                "type": "string",
+                                "pattern": "^\\d+\\.\\d+\\.\\d+$",
+                                "description": "Dependency version"
+                            },
+                            "constraint": {
+                                "type": "string",
+                                "enum": ["exact", "compatible", "minimum", "maximum", "any"],
+                                "description": "Version constraint"
+                            },
+                            "optional": {
+                                "type": "boolean",
+                                "description": "Optional dependency flag"
+                            }
+                        }
+                    },
+                    "description": "Package dependencies"
+                },
+                "permissions": {
+                    "type": "object",
+                    "properties": {
+                        "required": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Required permissions"
+                        },
+                        "optional": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Optional permissions"
+                        }
+                    },
+                    "description": "Package permissions"
+                },
+                "entries": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["source", "destination"],
+                        "properties": {
+                            "source": {
+                                "type": "string",
+                                "description": "Source path in package"
+                            },
+                            "destination": {
+                                "type": "string",
+                                "description": "Destination path on system"
+                            },
+                            "permissions": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 777,
+                                "description": "File permissions (octal)"
+                            },
+                            "type": {
+                                "type": "string",
+                                "enum": ["file", "directory", "symlink"],
+                                "description": "Entry type"
+                            }
+                        }
+                    },
+                    "description": "Package file entries"
+                },
+                "metadata": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "Additional metadata"
+                },
+                "min_abi_version": {
+                    "type": "string",
+                    "pattern": "^\\d+\\.\\d+\\.\\d+$",
+                    "description": "Minimum Syro ABI version required"
+                },
+                "features": {
+                    "type": "object",
+                    "properties": {
+                        "required": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Required features"
+                        },
+                        "optional": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "required": ["name", "description"],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "description": "Feature name"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "description": "Feature description"
+                                    },
+                                    "dependencies": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "description": "Feature dependencies"
+                                    },
+                                    "default": {
+                                        "type": "boolean",
+                                        "description": "Default feature flag"
+                                    }
+                                }
+                            },
+                            "description": "Optional features"
+                        }
+                    },
+                    "description": "Package features"
+                },
+                "desktop": {
+                    "type": "object",
+                    "properties": {
+                        "icon": {
+                            "type": "string",
+                            "description": "Desktop icon path"
+                        },
+                        "categories": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Desktop categories"
+                        },
+                        "startup_notify": {
+                            "type": "boolean",
+                            "description": "Startup notification support"
+                        },
+                        "single_instance": {
+                            "type": "boolean",
+                            "description": "Single instance flag"
+                        }
+                    },
+                    "description": "Desktop integration"
+                }
+            }
+        },
+        "signature": {
+            "type": "object",
+            "required": ["algorithm", "signature", "timestamp"],
+            "properties": {
+                "algorithm": {
+                    "type": "string",
+                    "enum": ["ed25519", "sha256"],
+                    "description": "Signature algorithm"
+                },
+                "signature": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9+/]+=*$",
+                    "description": "Base64-encoded signature"
+                },
+                "public_key": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9+/]+=*$",
+                    "description": "Base64-encoded public key"
+                },
+                "key_id": {
+                    "type": "string",
+                    "pattern": "^[A-Fa-f0-9]{16,64}$",
+                    "description": "Key ID (fingerprint)"
+                },
+                "timestamp": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Signature timestamp"
+                }
+            },
+            "description": "Package signature"
+        },
+        "files": {
+            "type": "object",
+            "additionalProperties": {
+                "type": "object",
+                "required": ["hash", "size"],
+                "properties": {
+                    "hash": {
+                        "type": "string",
+                        "pattern": "^[A-Fa-f0-9]{64}$",
+                        "description": "SHA-256 hash of the file"
+                    },
+                    "size": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "File size in bytes"
+                    },
+                    "compressed": {
+                        "type": "boolean",
+                        "description": "Compressed flag"
+                    }
+                }
+            },
+            "description": "Package file hashes and metadata"
+        },
+        "checksum": {
+            "type": "string",
+            "pattern": "^[A-Fa-f0-9]{64}$",
+            "description": "Overall package checksum (SHA-256)"
+        },
+        "size": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Total package size in bytes"
+        },
+        "created": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Package creation timestamp"
+        }
+    }
+}

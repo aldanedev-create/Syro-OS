@@ -1,0 +1,67 @@
+[package]
+name = "syro-servo-port"
+version = "0.1.0"
+edition = "2024"
+authors = ["Syro OS Contributors"]
+description = "Syro OS Servo engine port - Servo embedding for Syro OS"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/syro-os/syro-os"
+documentation = "https://docs.syro-os.org/servo-port"
+readme = "README.md"
+keywords = ["servo", "browser", "engine", "embedding", "syro"]
+categories = ["os", "gui"]
+
+[package.metadata]
+cargo-xtask = { path = "../../tools/xtask" }
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[dependencies]
+# Core dependencies
+core = { version = "0.0", package = "core" }
+alloc = { version = "0.0", package = "alloc" }
+
+# ABI and syscall
+syro-abi = { path = "../../abi/syro-abi", default-features = false }
+syro-syscall = { path = "../../abi/syro-syscall", default-features = false }
+syro-std = { path = "../../runtime/libstd-port", default-features = false }
+syro-engine-adapter = { path = "../engine-adapter", default-features = false }
+
+# Memory management
+linked_list_allocator = { version = "0.10", default-features = false }
+
+# Logging
+log = { version = "0.4", default-features = false }
+
+# Servo dependencies (feature-gated)
+servo = { version = "0.1", optional = true }
+servo-webxr = { version = "0.1", optional = true }
+mozangle = { version = "0.3", optional = true }
+
+# Font and resource handling
+font-kit = { version = "0.13", default-features = false, optional = true }
+rustybuzz = { version = "0.12", default-features = false, optional = true }
+
+# Graphics (for rendering)
+wgpu = { version = "0.20", default-features = false, optional = true }
+
+[features]
+default = ["servo"]
+servo = ["dep:servo", "dep:servo-webxr", "dep:mozangle", "dep:font-kit", "dep:rustybuzz", "dep:wgpu"]
+debug = ["log"]
+
+[profile.release]
+opt-level = 3
+debug = false
+lto = true
+panic = 'abort'
+
+[profile.dev]
+opt-level = 0
+debug = true
+panic = 'unwind'
+
+[lints]
+rust = { unsafe_code = "warn", missing_docs = "warn" }

@@ -1,0 +1,63 @@
+# Syro OS Application Manifest
+
+[package]
+id = "dev.syro.{{project-name}}"
+name = "{{project-name}}"
+version = "0.1.0"
+type = "application"
+architecture = "x86_64"
+
+[metadata]
+author = "{{author}}"
+description = "{{description}}"
+license = "{{license}}"
+homepage = ""
+repository = "{{repository}}"
+categories = ["Utility"]
+
+[dependencies]
+# Runtime dependencies
+# dev.syro.core = "1.0.0"
+
+[permissions]
+# Required permissions
+required = [
+    # "filesystem.read",
+    # "filesystem.write",
+    # "network.connect",
+]
+
+# Optional permissions
+optional = [
+    # "notifications",
+    # "clipboard",
+]
+
+[entries]
+# Files to include in the package
+[[entries.file]]
+source = "target/release/{{project-name}}"
+destination = "bin/{{project-name}}"
+permissions = 0o755
+
+[[entries.file]]
+source = "resources/**/*"
+destination = "resources/"
+permissions = 0o644
+
+[[entries.directory]]
+source = "icons/"
+destination = "icons/"
+permissions = 0o755
+
+# Desktop integration
+[desktop]
+icon = "icons/app.svg"
+categories = ["Utility"]
+startup_notify = true
+single_instance = false
+
+[build]
+target = "x86_64-unknown-syro"
+release = true
+features = []

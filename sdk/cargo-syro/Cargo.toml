@@ -1,0 +1,48 @@
+[package]
+name = "cargo-syro"
+version = "0.1.0"
+edition = "2024"
+authors = ["Syro OS Contributors"]
+description = "Cargo subcommand for Syro OS application development"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/syro-os/syro-os"
+documentation = "https://docs.syro-os.org/cargo-syro"
+readme = "README.md"
+keywords = ["cargo", "subcommand", "syro", "build", "package"]
+categories = ["os", "development", "command-line-utilities"]
+
+[package.metadata]
+cargo-xtask = { path = "../../tools/xtask" }
+
+[dependencies]
+# Core dependencies
+clap = { version = "4.4", features = ["derive", "color", "help", "usage", "error-context"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0" }
+toml = { version = "0.8" }
+anyhow = { version = "1.0" }
+thiserror = { version = "1.0" }
+colored = { version = "2.1" }
+walkdir = { version = "2.4" }
+chrono = { version = "0.4" }
+glob = { version = "0.3" }
+sha2 = { version = "0.10" }
+base64 = { version = "0.21" }
+dirs = { version = "5.0" }
+which = { version = "5.0" }
+tempfile = { version = "3.8" }
+zip = { version = "0.6" }
+
+# Syro dependencies
+syro-package = { path = "../syro-package" }
+syro-sdk = { path = "../syro-sdk" }
+
+[profile.release]
+opt-level = 3
+debug = false
+lto = true
+strip = true
+
+[profile.dev]
+opt-level = 0
+debug = true

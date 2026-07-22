@@ -1,0 +1,54 @@
+[package]
+name = "syro-logging-service"
+version = "0.1.0"
+edition = "2024"
+authors = ["Syro OS Contributors"]
+description = "Syro OS logging service - system log management"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/syro-os/syro-os"
+documentation = "https://docs.syro-os.org/logging-service"
+readme = "README.md"
+keywords = ["logging", "service", "system", "log", "syro"]
+categories = ["os"]
+
+[package.metadata]
+cargo-xtask = { path = "../../tools/xtask" }
+
+[dependencies]
+# Core dependencies
+core = { version = "0.0", package = "core" }
+alloc = { version = "0.0", package = "alloc" }
+
+# ABI and syscall
+syro-abi = { path = "../../abi/syro-abi", default-features = false }
+syro-syscall = { path = "../../abi/syro-syscall", default-features = false }
+syro-std = { path = "../../runtime/libstd-port", default-features = false }
+syro-service-common = { path = "../service-common", default-features = false }
+
+# Memory management
+linked_list_allocator = { version = "0.10", default-features = false }
+
+# Logging
+log = { version = "0.4", default-features = false }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0" }
+
+# Time
+chrono = { version = "0.4", default-features = false }
+
+[features]
+default = []
+debug = []
+
+[profile.release]
+opt-level = 3
+debug = false
+lto = true
+panic = 'abort'
+
+[profile.dev]
+opt-level = 0
+debug = true
+panic = 'unwind'

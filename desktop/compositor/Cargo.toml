@@ -1,0 +1,56 @@
+[package]
+name = "syro-compositor"
+version = "0.1.0"
+edition = "2024"
+authors = ["Syro OS Contributors"]
+description = "Syro OS display compositor"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/syro-os/syro-os"
+documentation = "https://docs.syro-os.org/compositor"
+readme = "README.md"
+keywords = ["compositor", "display", "graphics", "window", "syro"]
+categories = ["os", "gui"]
+
+[package.metadata]
+cargo-xtask = { path = "../../tools/xtask" }
+
+[dependencies]
+# Core dependencies
+core = { version = "0.0", package = "core" }
+alloc = { version = "0.0", package = "alloc" }
+
+# ABI and syscall
+syro-abi = { path = "../../abi/syro-abi", default-features = false }
+syro-syscall = { path = "../../abi/syro-syscall", default-features = false }
+syro-std = { path = "../../runtime/libstd-port", default-features = false }
+syro-service-common = { path = "../../services/service-common", default-features = false }
+
+# Memory management
+linked_list_allocator = { version = "0.10", default-features = false }
+
+# Logging
+log = { version = "0.4", default-features = false }
+
+# Graphics
+embedded-graphics = { version = "0.8", default-features = false, features = ["alloc"] }
+tinybmp = { version = "0.4", default-features = false }
+tinytga = { version = "0.6", default-features = false }
+
+# Math
+libm = { version = "0.2", default-features = false }
+
+[features]
+default = []
+debug = []
+hw-accel = []
+
+[profile.release]
+opt-level = 3
+debug = false
+lto = true
+panic = 'abort'
+
+[profile.dev]
+opt-level = 0
+debug = true
+panic = 'unwind'

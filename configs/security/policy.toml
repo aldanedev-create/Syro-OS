@@ -1,0 +1,345 @@
+# ============================================================
+# Syro OS Security Policy Configuration
+# ============================================================
+# This file defines the security policies for Syro OS.
+
+# ============================================================
+# Policy Definitions
+# ============================================================
+
+[policy]
+name = "Syro OS Security Policy"
+version = "1.0.0"
+default_action = "deny"
+audit_all = false
+
+# ============================================================
+# Subject Definitions
+# ============================================================
+
+[subjects]
+# System subjects
+kernel = { type = "system", level = "unrestricted" }
+init = { type = "system", level = "system" }
+system = { type = "system", level = "system" }
+
+# User subjects
+root = { type = "user", uid = 0, level = "system" }
+admin = { type = "user", uid = 1000, level = "high" }
+user = { type = "user", uid = 1000, level = "normal" }
+guest = { type = "user", uid = 1001, level = "low" }
+
+# Application subjects
+trusted = { type = "application", level = "high" }
+normal = { type = "application", level = "normal" }
+untrusted = { type = "application", level = "low" }
+
+# ============================================================
+# Resource Definitions
+# ============================================================
+
+[resources]
+# Filesystem resources
+filesystem = { type = "filesystem", paths = ["/", "/home", "/etc", "/var"] }
+system_files = { type = "filesystem", paths = ["/system", "/boot", "/kernel"] }
+user_files = { type = "filesystem", paths = ["/home", "/Users"] }
+temp_files = { type = "filesystem", paths = ["/tmp", "/var/tmp"] }
+
+# Network resources
+network = { type = "network", ports = ["0-65535"] }
+privileged_ports = { type = "network", ports = ["0-1023"] }
+unprivileged_ports = { type = "network", ports = ["1024-65535"] }
+
+# Device resources
+devices = { type = "device", devices = ["/dev/*"] }
+storage = { type = "device", devices = ["/dev/sd*", "/dev/nvme*"] }
+input = { type = "device", devices = ["/dev/input/*"] }
+display = { type = "device", devices = ["/dev/dri/*", "/dev/fb*"] }
+
+# IPC resources
+ipc = { type = "ipc", channels = ["*"] }
+system_channels = { type = "ipc", channels = ["system", "kernel", "init"] }
+user_channels = { type = "ipc", channels = ["user.*", "app.*"] }
+
+# ============================================================
+# Rule Definitions
+# ============================================================
+
+[allow_rules]
+# Kernel rules
+[[allow_rules]]
+subject = "kernel"
+resource = "filesystem"
+operation = "all"
+priority = 1000
+
+[[allow_rules]]
+subject = "kernel"
+resource = "network"
+operation = "all"
+priority = 1000
+
+[[allow_rules]]
+subject = "kernel"
+resource = "devices"
+operation = "all"
+priority = 1000
+
+[[allow_rules]]
+subject = "kernel"
+resource = "ipc"
+operation = "all"
+priority = 1000
+
+# Init rules
+[[allow_rules]]
+subject = "init"
+resource = "filesystem"
+operation = "read"
+priority = 900
+
+[[allow_rules]]
+subject = "init"
+resource = "system_files"
+operation = "read"
+priority = 900
+
+[[allow_rules]]
+subject = "init"
+resource = "user_files"
+operation = "read"
+priority = 800
+
+[[allow_rules]]
+subject = "init"
+resource = "network"
+operation = "connect"
+priority = 800
+
+[[allow_rules]]
+subject = "init"
+resource = "ipc"
+operation = "all"
+priority = 900
+
+# System rules
+[[allow_rules]]
+subject = "system"
+resource = "filesystem"
+operation = "read"
+priority = 700
+
+[[allow_rules]]
+subject = "system"
+resource = "system_files"
+operation = "read"
+priority = 700
+
+[[allow_rules]]
+subject = "system"
+resource = "network"
+operation = "connect"
+priority = 600
+
+[[allow_rules]]
+subject = "system"
+resource = "ipc"
+operation = "all"
+priority = 700
+
+# User rules
+[[allow_rules]]
+subject = "root"
+resource = "filesystem"
+operation = "all"
+priority = 500
+
+[[allow_rules]]
+subject = "root"
+resource = "network"
+operation = "all"
+priority = 500
+
+[[allow_rules]]
+subject = "admin"
+resource = "user_files"
+operation = "all"
+priority = 400
+
+[[allow_rules]]
+subject = "admin"
+resource = "network"
+operation = "connect"
+priority = 400
+
+[[allow_rules]]
+subject = "user"
+resource = "user_files"
+operation = "read"
+priority = 300
+
+[[allow_rules]]
+subject = "user"
+resource = "user_files"
+operation = "write"
+priority = 300
+
+[[allow_rules]]
+subject = "guest"
+resource = "user_files"
+operation = "read"
+priority = 200
+
+# Application rules
+[[allow_rules]]
+subject = "trusted"
+resource = "user_files"
+operation = "all"
+priority = 400
+
+[[allow_rules]]
+subject = "trusted"
+resource = "network"
+operation = "connect"
+priority = 400
+
+[[allow_rules]]
+subject = "normal"
+resource = "user_files"
+operation = "read"
+priority = 300
+
+[[allow_rules]]
+subject = "normal"
+resource = "user_files"
+operation = "write"
+priority = 300
+
+[[allow_rules]]
+subject = "untrusted"
+resource = "temp_files"
+operation = "all"
+priority = 100
+
+# ============================================================
+# Deny Rules
+# ============================================================
+
+[deny_rules]
+# No unprivileged access to system files
+[[deny_rules]]
+subject = "user"
+resource = "system_files"
+operation = "all"
+priority = 1000
+
+[[deny_rules]]
+subject = "guest"
+resource = "system_files"
+operation = "all"
+priority = 1000
+
+# No unprivileged access to privileged ports
+[[deny_rules]]
+subject = "user"
+resource = "privileged_ports"
+operation = "bind"
+priority = 900
+
+[[deny_rules]]
+subject = "guest"
+resource = "privileged_ports"
+operation = "bind"
+priority = 900
+
+# No unprivileged access to devices
+[[deny_rules]]
+subject = "user"
+resource = "devices"
+operation = "all"
+priority = 800
+
+[[deny_rules]]
+subject = "guest"
+resource = "devices"
+operation = "all"
+priority = 800
+
+# No unprivileged access to system IPC
+[[deny_rules]]
+subject = "user"
+resource = "system_channels"
+operation = "all"
+priority = 700
+
+[[deny_rules]]
+subject = "guest"
+resource = "system_channels"
+operation = "all"
+priority = 700
+
+# ============================================================
+# Conditional Rules
+# ============================================================
+
+[conditional_rules]
+# Allow network connect only if authenticated
+[[conditional_rules]]
+subject = "user"
+resource = "network"
+operation = "connect"
+condition = "authenticated"
+priority = 500
+
+# Allow file write only within user directory
+[[conditional_rules]]
+subject = "user"
+resource = "filesystem"
+operation = "write"
+condition = "path == '/home/*'"
+priority = 500
+
+# Allow execute only if file is trusted
+[[conditional_rules]]
+subject = "user"
+resource = "filesystem"
+operation = "execute"
+condition = "trusted_file"
+priority = 500
+
+# ============================================================
+# Audit Rules
+# ============================================================
+
+[audit_rules]
+# Audit all capability changes
+[[audit_rules]]
+subject = "*"
+resource = "*"
+operation = "capability"
+action = "audit"
+priority = 100
+
+# Audit all security violations
+[[audit_rules]]
+subject = "*"
+resource = "*"
+operation = "violation"
+action = "audit"
+priority = 100
+
+# Audit all system file changes
+[[audit_rules]]
+subject = "*"
+resource = "system_files"
+operation = "write"
+action = "audit"
+priority = 90
+
+# Audit all privilege changes
+[[audit_rules]]
+subject = "*"
+resource = "*"
+operation = "privilege"
+action = "audit"
+priority = 90

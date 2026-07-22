@@ -1,0 +1,496 @@
+# ============================================================
+# Syro OS Git Ignore
+# Comprehensive ignore patterns for Rust OS development
+# ============================================================
+
+# ------------------------------
+# Rust build artifacts
+# ------------------------------
+.github/
+target/
+debug/
+release/
+*.rs.bk
+*.rlib
+*.profdata
+*.profraw
+*.gcda
+*.gcno
+*.prof
+*.sym
+
+# Cargo files
+Cargo.lock
+.cargo-ok
+.cargo/config.toml.local
+.cargo/credentials.toml
+.cargo/registry/
+.cargo/git/
+.cargo/.cargo.toml.orig
+.cargo/.cargo.toml.bak
+
+# ------------------------------
+# Build output
+# ------------------------------
+build/
+dist/
+out/
+output/
+image/
+*.img
+*.iso
+*.bin
+*.efi
+*.efi.bin
+*.elf
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.lib
+*.exe
+*.pdb
+*.dSYM/
+*.dSYM.zip
+
+# ------------------------------
+# Bootloader artifacts
+# ------------------------------
+bootloader/target/
+bootloader/Cargo.lock
+bootloader/*.bin
+bootloader/*.efi
+
+# ------------------------------
+# Kernel artifacts
+# ------------------------------
+kernel/target/
+kernel/Cargo.lock
+kernel/*.bin
+kernel/*.elf
+kernel/*.img
+
+# ------------------------------
+# SDK artifacts
+# ------------------------------
+sdk/*/target/
+sdk/*/Cargo.lock
+sdk/cargo-syro/target/
+sdk/cargo-syro/Cargo.lock
+
+# ------------------------------
+# Services artifacts
+# ------------------------------
+services/*/target/
+services/*/Cargo.lock
+
+# ------------------------------
+# Desktop artifacts
+# ------------------------------
+desktop/*/target/
+desktop/*/Cargo.lock
+
+# ------------------------------
+# Browser artifacts
+# ------------------------------
+browser/*/target/
+browser/*/Cargo.lock
+browser/servo-port/target/
+browser/servo-port/Cargo.lock
+
+# ------------------------------
+# Shell artifacts
+# ------------------------------
+shell/*/target/
+shell/*/Cargo.lock
+
+# ------------------------------
+# Third-party submodules
+# ------------------------------
+third_party/*/target/
+third_party/*/build/
+third_party/*/Cargo.lock
+third_party/servo/build/
+third_party/servo/target/
+third_party/ion/target/
+third_party/ion/Cargo.lock
+
+# ------------------------------
+# Package artifacts
+# ------------------------------
+*.syropkg
+*.syropkg.sig
+packages/repository/
+packages/keys/*.pem
+packages/keys/*.key
+packages/keys/*.pub
+packages/*.tar.gz
+packages/*.tar.xz
+
+# ------------------------------
+# Test artifacts
+# ------------------------------
+tests/*/target/
+tests/*/Cargo.lock
+tests/qemu/*.img
+tests/qemu/*.iso
+tests/hardware/*.log
+tests/security/*.log
+tests/security/fuzz/artifacts/
+tests/security/fuzz/corpus/
+tests/security/fuzz/coverage/
+tests/security/fuzz/target/
+
+# ------------------------------
+# IDE and editor files
+# ------------------------------
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.#*
+\\#*#
+.~*
+*.bak
+*.tmp
+*.temp
+.editorconfig.local
+
+# Vim
+.vim/
+.vimrc
+.gvimrc
+
+# Emacs
+*/.emacs.desktop
+*/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+*.sublime-*
+.sublime/
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+.idea_modules/
+
+# Visual Studio Code
+.vscode/
+.history/
+*.code-workspace
+*.code-snippets
+
+# ------------------------------
+# OS generated files
+# ------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# ------------------------------
+# Logs and databases
+# ------------------------------
+*.log
+*.logs
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+*.sst
+*.ldb
+LOG
+LOG.old
+
+# ------------------------------
+# Temporary files
+# ------------------------------
+tmp/
+temp/
+*.tmp
+*.temp
+*.cache
+*.cached
+*.state
+*.pid
+*.socket
+*.sock
+
+# ------------------------------
+# Environment files
+# ------------------------------
+.env
+.env.local
+.env.*.local
+*.env
+*.env.local
+
+# ------------------------------
+# Credentials and secrets
+# ------------------------------
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.truststore
+*.secret
+*.token
+*.credentials
+*.password
+*.cert
+secrets/
+credentials/
+keys/
+*.priv
+*.pub.private
+
+# ------------------------------
+# Documentation build
+# ------------------------------
+docs/*/build/
+docs/*/_build/
+docs/*/site/
+docs/*/html/
+docs/*/latex/
+docs/*/pdf/
+docs/api/
+docs/book/
+docs/generated/
+docs/out/
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# ------------------------------
+# Coverage reports
+# ------------------------------
+coverage/
+*.gcov
+*.lcov
+*.info
+htmlcov/
+.coverage
+.coverage.*
+*.coverage
+
+# ------------------------------
+# Performance profiling
+# ------------------------------
+perf/
+*.perf
+*.perf.data
+*.perf.data.old
+*.flamegraph
+*.svg
+*.callgrind
+*.cachegrind
+*.massif
+*.heaptrack
+*.heaptrack.*
+*.prof
+*.profraw
+
+# ------------------------------
+# Benchmark results
+# ------------------------------
+bench/
+*.bench
+*.benchmark
+*.benchmark.json
+criterion/
+*.criterion
+
+# ------------------------------
+# Archive files
+# ------------------------------
+*.zip
+*.tar
+*.tar.gz
+*.tar.bz2
+*.tar.xz
+*.rar
+*.7z
+*.gz
+*.bz2
+*.xz
+*.zst
+*.lz4
+
+# ------------------------------
+# Disk images
+# ------------------------------
+*.dmg
+*.iso
+*.img
+*.vmdk
+*.vdi
+*.qcow2
+*.raw
+*.hdd
+*.vhd
+*.vhdx
+*.ova
+*.ovf
+
+# ------------------------------
+# QEMU artifacts
+# ------------------------------
+qemu/
+qemu-*
+*.qcow2
+*.raw
+*.img
+*.iso
+*.vmdk
+*.vdi
+*.snapshot
+
+# ------------------------------
+# Release artifacts
+# ------------------------------
+release/
+releases/
+*.release
+*.release.tar
+*.release.tar.gz
+*.checksum
+*.checksum.sig
+*.asc
+*.sig
+
+# ------------------------------
+# Generated code
+# ------------------------------
+gen/
+generated/
+*.generated
+*.gen.rs
+*.pb.rs
+*.grpc.rs
+*.capnp.rs
+*.flatbuffers.rs
+*.bindgen.rs
+*.css
+*.min.css
+*.js
+*.min.js
+*.wasm
+*.map
+
+# ------------------------------
+# Dependencies cache
+# ------------------------------
+.cache/
+.cargo-cache/
+.vendor/
+vendor/
+deps/
+node_modules/
+bower_components/
+*.lock
+
+# ------------------------------
+# Development artifacts
+# ------------------------------
+.devcontainer/
+.devtools/
+.vagrant/
+.terraform/
+.ansible/
+.kube/
+.helm/
+
+# ------------------------------
+# Local configuration
+# ------------------------------
+*.local
+*.local.toml
+*.local.json
+*.local.yaml
+*.local.yml
+config.local/
+config.local.toml
+config.local.json
+config.local.yaml
+config.local.yml
+override.toml
+override.json
+override.yaml
+override.yml
+
+# ------------------------------
+# Backup files
+# ------------------------------
+*.backup
+*.backup.*
+*.bak
+*.old
+*.orig
+*.rej
+*.patch
+*.diff
+
+# ------------------------------
+# System specific
+# ------------------------------
+# Linux
+.directory
+*.core
+core.*
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ------------------------------
+# Miscellaneous
+# ------------------------------
+*.swp
+*.swo
+*~
+tags
+TAGS
+.ctags
+.etags
+.gdb_history
+.gdbinit
+.valgrindrc
+.valgrind.out
+*.valgrind
+*.strace
+*.ltrace

@@ -1,0 +1,184 @@
+# ============================================================
+# Syro OS High Contrast Theme
+# ============================================================
+
+[theme]
+name = "High Contrast"
+variant = "high-contrast"
+description = "High contrast theme for accessibility"
+author = "Syro OS Team"
+version = "1.0.0"
+
+[colors]
+# Primary colors
+primary = "#FFFFFF"
+secondary = "#CCCCCC"
+
+# Base colors
+background = "#000000"
+foreground = "#FFFFFF"
+border = "#FFFFFF"
+shadow = "#00000000"
+
+# Semantic colors
+success = "#00FF00"
+warning = "#FFFF00"
+error = "#FF0000"
+info = "#00FFFF"
+link = "#00FFFF"
+
+# Interaction states
+hover_background = "#FFFFFF20"
+active_background = "#FFFFFF40"
+selected_background = "#FFFFFF30"
+disabled_background = "#444444"
+disabled_foreground = "#888888"
+
+# Additional colors
+accent = "#FFFFFF"
+surface = "#000000"
+surface_variant = "#222222"
+on_surface = "#FFFFFF"
+on_surface_variant = "#CCCCCC"
+
+[fonts]
+default = { family = "sans-serif", size = 14, bold = false, italic = false }
+heading = { family = "sans-serif", size = 20, bold = true, italic = false }
+monospace = { family = "monospace", size = 14, bold = false, italic = false }
+ui = { family = "sans-serif", size = 14, bold = false, italic = false }
+
+[sizes]
+small = 4
+medium = 8
+large = 16
+xl = 24
+xxl = 32
+radius = 0
+border_width = 2
+icon = 32
+control_height = 40
+control_padding = 12
+panel_size = 52
+launcher_size = 400
+title_height = 32
+min_window_width = 100
+min_window_height = 100
+
+[borders]
+default = { style = "solid", width = 2, color = "#FFFFFF", radius = 0 }
+focus = { style = "solid", width = 3, color = "#FFFF00", radius = 0 }
+error = { style = "solid", width = 2, color = "#FF0000", radius = 0 }
+success = { style = "solid", width = 2, color = "#00FF00", radius = 0 }
+warning = { style = "solid", width = 2, color = "#FFFF00", radius = 0 }
+info = { style = "solid", width = 2, color = "#00FFFF", radius = 0 }
+rounded = { style = "solid", width = 2, color = "#FFFFFF", radius = 0 }
+
+[shadows]
+small = { offset_x = 0, offset_y = 0, blur = 0, spread = 0, color = "#00000000" }
+medium = { offset_x = 0, offset_y = 0, blur = 0, spread = 0, color = "#00000000" }
+large = { offset_x = 0, offset_y = 0, blur = 0, spread = 0, color = "#00000000" }
+xl = { offset_x = 0, offset_y = 0, blur = 0, spread = 0, color = "#00000000" }
+
+[icons]
+theme = "high-contrast"
+size = 32
+color = "foreground"
+accent_color = "primary"
+
+[cursors]
+theme = "high-contrast"
+size = 32
+color = "foreground"
+
+[window]
+background = "#000000"
+border = "#FFFFFF"
+border_width = 2
+title_color = "#FFFFFF"
+title_active = "#FFFFFF"
+title_inactive = "#888888"
+button_hover = "#FFFFFF20"
+button_pressed = "#FFFFFF40"
+button_close_hover = "#FF0000"
+shadow = "none"
+
+[panel]
+background = "#000000"
+foreground = "#FFFFFF"
+border = "#FFFFFF"
+shadow = "none"
+button_hover = "#FFFFFF20"
+button_pressed = "#FFFFFF40"
+tray_icon_size = 20
+clock_font = "ui"
+clock_color = "foreground"
+
+[launcher]
+background = "#000000"
+foreground = "#FFFFFF"
+border = "#FFFFFF"
+shadow = "none"
+search_background = "#222222"
+search_foreground = "#FFFFFF"
+search_border = "#FFFFFF"
+item_hover = "#FFFFFF20"
+item_selected = "#FFFFFF30"
+category_color = "#CCCCCC"
+scrollbar_color = "#666666"
+
+[desktop]
+background = "#000000"
+text_color = "#FFFFFF"
+icon_color = "#FFFFFF"
+icon_hover = "#FFFFFF30"
+shadow = "none"
+
+[notifications]
+background = "#000000"
+foreground = "#FFFFFF"
+border = "#FFFFFF"
+shadow = "none"
+title_font = "heading"
+message_font = "default"
+icon_size = 32
+padding = 16
+border_radius = 0
+
+[dialogs]
+background = "#000000"
+foreground = "#FFFFFF"
+border = "#FFFFFF"
+shadow = "none"
+title_font = "heading"
+title_color = "#FFFFFF"
+content_font = "default"
+content_color = "#FFFFFF"
+button_primary = "primary"
+button_secondary = "secondary"
+
+[menus]
+background = "#000000"
+foreground = "#FFFFFF"
+border = "#FFFFFF"
+shadow = "none"
+item_hover = "#FFFFFF20"
+item_pressed = "#FFFFFF40"
+item_selected = "#FFFFFF30"
+separator_color = "#FFFFFF"
+padding = 8
+
+[scrollbars]
+width = 16
+track_color = "#222222"
+thumb_color = "#666666"
+thumb_hover = "#888888"
+thumb_pressed = "#AAAAAA"
+radius = 0
+
+[tooltips]
+background = "#FFFFFF"
+foreground = "#000000"
+shadow = "none"
+padding = 8
+border_radius = 0
+font = "default"

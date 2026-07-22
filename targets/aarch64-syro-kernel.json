@@ -1,0 +1,57 @@
+{
+    "arch": "aarch64",
+    "code-model": "kernel",
+    "cpu": "generic",
+    "data-layout": "e-m:e-i8:8:32-i16:16:32-i64:64-i128:128-n32:64-S128",
+    "disable-redzone": true,
+    "features": "-fp-armv8,-neon,-crc",
+    "is-builtin": false,
+    "linker": "rust-lld",
+    "linker-flavor": "lld",
+    "linker-is-gnu": true,
+    "llvm-target": "aarch64-unknown-none",
+    "max-atomic-width": 128,
+    "metadata": {
+        "description": "Syro OS ARM64 kernel target",
+        "vendor": "syro"
+    },
+    "no-default-libraries": true,
+    "os": "none",
+    "panic-strategy": "abort",
+    "position-independent-executables": false,
+    "pre-link-args": {
+        "lld": [
+            "-nostdlib",
+            "--gc-sections",
+            "-Tkernel.ld"
+        ]
+    },
+    "post-link-args": {
+        "lld": [
+            "-no-pie"
+        ]
+    },
+    "relocation-model": "static",
+    "stack-probes": "inline",
+    "target-c-int-width": "32",
+    "target-endian": "little",
+    "target-pointer-width": "64",
+    "vendor": "syro",
+    "executables": true,
+    "allow-asm": true,
+    "enable-split-debuginfo": false,
+    "has-elf-tls": false,
+    "has-thread-local": true,
+    "obj-is-bitcode": false,
+    "requires-uwtable": false,
+    "target-family": ["bare", "syro"],
+    "tls-model": "initial-exec",
+    "exe-suffix": "",
+    "main-needs-argc-argv": false,
+    "support-argv0-removal": true,
+    "requires-mcount": false,
+    "archive-format": "gnu",
+    "naming": "gnu",
+    "has-rpath": false,
+    "relro-level": "none"
+}

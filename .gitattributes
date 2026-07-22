@@ -1,0 +1,204 @@
+# ============================================================
+# Syro OS Git Attributes
+# Line endings and file type configuration
+# ============================================================
+
+# ------------------------------
+# Auto-detect text files
+# ------------------------------
+* text=auto
+
+# ------------------------------
+# Source code files
+# ------------------------------
+*.rs text diff=rust linguist-language=Rust
+*.rs eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.xml text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.ts text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.bash text eol=lf
+*.zsh text eol=lf
+*.fish text eol=lf
+*.ps1 text eol=crlf
+*.psm1 text eol=crlf
+*.psd1 text eol=crlf
+
+# ------------------------------
+# Documentation files
+# ------------------------------
+*.md text diff=markdown eol=lf
+*.txt text eol=lf
+*.adoc text eol=lf
+*.rst text eol=lf
+*.tex text eol=lf
+*.pdf binary
+*.epub binary
+*.mobi binary
+
+# ------------------------------
+# Configuration files
+# ------------------------------
+*.conf text eol=lf
+*.config text eol=lf
+*.cfg text eol=lf
+*.ini text eol=lf
+*.properties text eol=lf
+*.env text eol=lf
+*.editorconfig text eol=lf
+*.gitattributes text eol=lf
+*.gitignore text eol=lf
+*.gitmodules text eol=lf
+*.dockerignore text eol=lf
+*.terraformignore text eol=lf
+
+# ------------------------------
+# Build files
+# ------------------------------
+Makefile text eol=lf
+makefile text eol=lf
+Cargo.toml text eol=lf
+Cargo.lock text eol=lf
+build.rs text eol=lf
+*.mk text eol=lf
+
+# ------------------------------
+# Bootloader and kernel files
+# ------------------------------
+*.ld text eol=lf
+*.lds text eol=lf
+*.asm text eol=lf
+*.s text eol=lf
+*.S text eol=lf
+*.nasm text eol=lf
+*.gdb text eol=lf
+*.gdbinit text eol=lf
+
+# ------------------------------
+# License files
+# ------------------------------
+LICENSE text eol=lf
+LICENSE-* text eol=lf
+COPYING text eol=lf
+COPYRIGHT text eol=lf
+NOTICE text eol=lf
+
+# ------------------------------
+# Binary files
+# ------------------------------
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.bmp binary
+*.ico binary
+*.svg binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.eot binary
+*.mp3 binary
+*.wav binary
+*.ogg binary
+*.flac binary
+*.mp4 binary
+*.webm binary
+*.avi binary
+*.mov binary
+*.mkv binary
+*.zip binary
+*.tar binary
+*.gz binary
+*.bz2 binary
+*.xz binary
+*.7z binary
+*.rar binary
+*.iso binary
+*.img binary
+*.bin binary
+*.efi binary
+*.elf binary
+*.o binary
+*.a binary
+*.so binary
+*.dylib binary
+*.dll binary
+*.exe binary
+*.pdb binary
+*.db binary
+*.sqlite binary
+*.sqlite3 binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+
+# ------------------------------
+# Merge and diff strategies
+# ------------------------------
+*.rs diff=rust
+*.toml diff=toml
+*.json diff=json
+*.md diff=markdown
+*.html diff=html
+*.css diff=css
+*.js diff=javascript
+*.ts diff=typescript
+*.py diff=python
+*.sh diff=bash
+*.rs merge=union
+*.toml merge=union
+*.json merge=union
+
+# ------------------------------
+# Linguist overrides
+# ------------------------------
+*.rs linguist-language=Rust
+*.toml linguist-language=TOML
+*.json linguist-language=JSON
+*.yaml linguist-language=YAML
+*.yml linguist-language=YAML
+*.md linguist-language=Markdown
+*.txt linguist-language=Text
+*.sh linguist-language=Shell
+*.bash linguist-language=Shell
+*.ps1 linguist-language=PowerShell
+
+# ------------------------------
+# Exclude generated files from stats
+# ------------------------------
+target/ linguist-generated=true
+build/ linguist-generated=true
+dist/ linguist-generated=true
+*.gen.rs linguist-generated=true
+*.pb.rs linguist-generated=true
+*.grpc.rs linguist-generated=true
+
+# ------------------------------
+# Vendored dependencies
+# ------------------------------
+third_party/ linguist-vendored=true
+vendor/ linguist-vendored=true
+
+# ------------------------------
+# Documentation
+# ------------------------------
+docs/ linguist-documentation=true
+*.md linguist-documentation=true
+*.adoc linguist-documentation=true
+*.rst linguist-documentation=true
+
+# ------------------------------
+# Test files
+# ------------------------------
+tests/ linguist-test=true
+*.test.rs linguist-test=true
+*.spec.rs linguist-test=true

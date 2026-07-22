@@ -1,0 +1,55 @@
+[package]
+name = "xtask"
+version = "0.1.0"
+edition = "2024"
+authors = ["Syro OS Contributors"]
+description = "Syro OS build system and task runner"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/syro-os/syro-os"
+readme = "README.md"
+keywords = ["xtask", "build", "task", "runner", "syro"]
+categories = ["development-tools", "build-utils"]
+
+[package.metadata]
+cargo-xtask = { path = "." }
+
+[dependencies]
+# Command line parsing
+clap = { version = "4.4", features = ["derive", "color", "help", "usage", "error-context"] }
+
+# File system operations
+walkdir = "2.4"
+glob = "0.3"
+tempfile = "3.8"
+
+# Process and command execution
+duct = "0.13"
+which = "5.0"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+
+# Logging and output
+colored = "2.1"
+anyhow = "1.0"
+thiserror = "1.0"
+log = "0.4"
+env_logger = "0.10"
+
+# System info
+sysinfo = "0.30"
+
+# Parsing
+regex = "1.10"
+
+[profile.release]
+opt-level = 3
+debug = false
+lto = true
+strip = true
+
+[profile.dev]
+opt-level = 0
+debug = true

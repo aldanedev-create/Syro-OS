@@ -1,0 +1,65 @@
+# Syro Notes Package Manifest
+# Example manifest for the Syro Notes application
+
+[package]
+id = "dev.syro.notes"
+name = "Syro Notes"
+version = "0.1.0"
+type = "application"
+architecture = "any"
+description = "A simple note-taking application for Syro OS"
+author = "Syro OS Team"
+license = "MIT"
+homepage = "https://syro-os.org/notes"
+repository = "https://github.com/syro-os/notes"
+categories = ["utilities"]
+
+[dependencies]
+# Core dependency
+[[dependencies]]
+id = "dev.syro.core"
+version = "1.0.0"
+constraint = "compatible"
+optional = false
+
+[permissions]
+required = [
+    "filesystem.read",
+    "filesystem.write",
+]
+optional = [
+    "notifications",
+]
+
+# File entries
+[[entries]]
+source = "target/release/syro-notes"
+destination = "bin/syro-notes"
+permissions = 755
+type = "file"
+
+[[entries]]
+source = "resources/**/*"
+destination = "resources/"
+permissions = 644
+type = "file"
+
+[[entries]]
+source = "icons/**/*"
+destination = "icons/"
+permissions = 644
+type = "file"
+
+[metadata]
+extra_data = "notes_data"
+build_date = "2026-07-21"
+
+[min_abi_version]
+version = "1.0.0"
+
+[desktop]
+icon = "icons/notes.svg"
+categories = ["Utility"]
+startup_notify = true
+single_instance = false
+file_types = ["text/plain", "text/markdown"]

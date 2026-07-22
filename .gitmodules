@@ -1,0 +1,291 @@
+# ============================================================
+# Syro OS Git Submodules
+# Third-party dependencies tracked as submodules
+# ============================================================
+
+[submodule "third_party/limine"]
+    path = third_party/limine
+    url = https://github.com/limine-bootloader/limine.git
+    branch = v8.x
+    update = none
+    ignore = dirty
+
+[submodule "third_party/servo"]
+    path = third_party/servo
+    url = https://github.com/servo/servo.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/ion"]
+    path = third_party/ion
+    url = https://gitlab.redox-os.org/redox-os/ion.git
+    branch = master
+    update = none
+    ignore = dirty
+
+[submodule "third_party/redox-filesystem"]
+    path = third_party/redox-filesystem
+    url = https://gitlab.redox-os.org/redox-os/filesystem.git
+    branch = master
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-libc"]
+    path = third_party/rust-libc
+    url = https://github.com/rust-lang/libc.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/compiler-builtins"]
+    path = third_party/compiler-builtins
+    url = https://github.com/rust-lang/compiler-builtins.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-embedded-hal"]
+    path = third_party/rust-embedded-hal
+    url = https://github.com/rust-embedded/embedded-hal.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/uefi-rs"]
+    path = third_party/uefi-rs
+    url = https://github.com/rust-osdev/uefi-rs.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/x86_64"]
+    path = third_party/x86_64
+    url = https://github.com/rust-osdev/x86_64.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/limine-rs"]
+    path = third_party/limine-rs
+    url = https://github.com/limine-bootloader/limine-rs.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/multiboot2-rs"]
+    path = third_party/multiboot2-rs
+    url = https://github.com/rust-osdev/multiboot2.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-embedded-sdmmc"]
+    path = third_party/rust-embedded-sdmmc
+    url = https://github.com/rust-embedded-community/embedded-sdmmc-rs.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-fatfs"]
+    path = third_party/rust-fatfs
+    url = https://github.com/rafalh/rust-fatfs.git
+    branch = master
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-gpt"]
+    path = third_party/rust-gpt
+    url = https://github.com/rust-osdev/gpt.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-smoltcp"]
+    path = third_party/rust-smoltcp
+    url = https://github.com/smoltcp-rs/smoltcp.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-tls"]
+    path = third_party/rust-tls
+    url = https://github.com/rustls/rustls.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/fonts"]
+    path = third_party/fonts
+    url = https://github.com/rsms/inter.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/icon-theme"]
+    path = third_party/icon-theme
+    url = https://github.com/PapirusDevelopmentTeam/papirus-icon-theme.git
+    branch = master
+    update = none
+    ignore = dirty
+
+[submodule "third_party/wallpapers"]
+    path = third_party/wallpapers
+    url = https://github.com/archlinux/archlinux-wallpaper.git
+    branch = master
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-allocator"]
+    path = third_party/rust-allocator
+    url = https://github.com/rust-osdev/linked-list-allocator.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-x86"]
+    path = third_party/rust-x86
+    url = https://github.com/rust-osdev/rust-x86.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-acpi"]
+    path = third_party/rust-acpi
+    url = https://github.com/rust-osdev/acpi.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-pci"]
+    path = third_party/rust-pci
+    url = https://github.com/rust-osdev/pci.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-usb"]
+    path = third_party/rust-usb
+    url = https://github.com/rust-embedded/usb-device.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-audio"]
+    path = third_party/rust-audio
+    url = https://github.com/RustAudio/cpal.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-notify"]
+    path = third_party/rust-notify
+    url = https://github.com/notify-rs/notify.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-serde"]
+    path = third_party/rust-serde
+    url = https://github.com/serde-rs/serde.git
+    branch = master
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-toml"]
+    path = third_party/rust-toml
+    url = https://github.com/toml-rs/toml.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-rand"]
+    path = third_party/rust-rand
+    url = https://github.com/rust-random/rand.git
+    branch = master
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-hashbrown"]
+    path = third_party/rust-hashbrown
+    url = https://github.com/rust-lang/hashbrown.git
+    branch = master
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-unicode"]
+    path = third_party/rust-unicode
+    url = https://github.com/unicode-rs/unicode-org.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-time"]
+    path = third_party/rust-time
+    url = https://github.com/time-rs/time.git
+    branch = main
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-log"]
+    path = third_party/rust-log
+    url = https://github.com/rust-lang/log.git
+    branch = master
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-anyhow"]
+    path = third_party/rust-anyhow
+    url = https://github.com/dtolnay/anyhow.git
+    branch = master
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-thiserror"]
+    path = third_party/rust-thiserror
+    url = https://github.com/dtolnay/thiserror.git
+    branch = master
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-crossbeam"]
+    path = third_party/rust-crossbeam
+    url = https://github.com/crossbeam-rs/crossbeam.git
+    branch = master
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-spin"]
+    path = third_party/rust-spin
+    url = https://github.com/rust-osdev/spin.git
+    branch = master
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-once_cell"]
+    path = third_party/rust-once_cell
+    url = https://github.com/matklad/once_cell.git
+    branch = master
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-volatile"]
+    path = third_party/rust-volatile
+    url = https://github.com/rust-osdev/volatile.git
+    branch = master
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-uart"]
+    path = third_party/rust-uart
+    url = https://github.com/rust-osdev/uart_16550.git
+    branch = master
+    update = none
+    ignore = dirty
+
+[submodule "third_party/rust-raw-cpuid"]
+    path = third_party/rust-raw-cpuid
+    url = https://github.com/gz/rust-cpuid.git
+    branch = master
+    update = none
+    ignore = dirty

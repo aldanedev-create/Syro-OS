@@ -1,0 +1,76 @@
+# Syro OS Rust formatting configuration
+
+# Style options
+edition = "2024"
+max_width = 100
+hard_tabs = false
+tab_spaces = 4
+newline_style = "Unix"
+indent_style = "Block"
+use_small_heuristics = "Default"
+
+# Import formatting
+imports_granularity = "Crate"
+group_imports = "StdExternalCrate"
+reorder_imports = true
+reorder_modules = true
+
+# Module formatting
+normalize_comments = true
+wrap_comments = true
+format_code_in_doc_comments = true
+format_macro_matchers = false
+format_macro_bodies = true
+format_strings = true
+
+# Function formatting
+fn_call_width = 80
+fn_single_line = false
+fn_args_layout = "Tall"
+where_single_line = false
+empty_item_single_line = true
+
+# Type formatting
+type_punctuation_density = "Wide"
+match_arm_blocks = false
+match_block_trailing_comma = true
+match_arm_leading_pipes = "Never"
+
+# Struct/Enum formatting
+struct_lit_single_line = false
+struct_field_align_threshold = 20
+enum_discrim_align_threshold = 20
+use_field_init_shorthand = true
+use_try_shorthand = true
+use_as_needed = true
+
+# Array formatting
+array_layout = "Block"
+array_width = 80
+
+# Chain formatting
+chain_width = 80
+chain_one_line_max = 40
+
+# Misc
+binop_separator = "Back"
+brace_style = "SameLineWhere"
+control_style = "AlwaysNextLine"
+reorder_impl_items = true
+remove_nested_parens = true
+unstable_features = true
+use_into = true
+
+# Comments
+comment_width = 80
+normalize_doc_attributes = true
+
+# Version
+version = "Two"
+
+# Target specific configurations
+[target.x86_64-unknown-syro]
+edition = "2024"
+
+[target.x86_64-unknown-syro-kernel]
+edition = "2024"

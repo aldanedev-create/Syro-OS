@@ -1,0 +1,244 @@
+# .cargo/config.toml
+# Syro OS Native Build Configuration
+# Full operating system development - kernel, services, and user-space
+
+[build]
+# Default target for native Syro user-space
+target = "x86_64-unknown-syro"
+
+# Enable incremental compilation for faster iteration
+incremental = true
+
+# Rustflags for all targets
+rustflags = [
+    "-C", "target-cpu=generic",
+    "-C", "debuginfo=1",
+]
+
+[target.x86_64-unknown-syro]
+# Native Syro user-space target
+rustflags = [
+    "-C", "target-cpu=generic",
+    "-C", "debuginfo=1",
+    "-C", "panic=unwind",
+    "-C", "lto=false",
+    "-C", "link-arg=-Ltarget/x86_64-unknown-syro/lib",
+]
+
+[target.x86_64-unknown-syro-kernel]
+# Syro kernel target
+rustflags = [
+    "-C", "link-arg=-nostdlib",
+    "-C", "link-arg=-Tkernel.ld",
+    "-C", "target-cpu=generic",
+    "-C", "debuginfo=0",
+    "-C", "lto=true",
+    "-C", "panic=abort",
+    "-Z", "build-std=core,alloc",
+]
+
+[target.x86_64-unknown-uefi]
+# UEFI bootloader target
+rustflags = [
+    "-C", "target-cpu=generic",
+    "-C", "debuginfo=0",
+    "-C", "lto=true",
+    "-C", "panic=abort",
+]
+
+[target.x86_64-unknown-none]
+# Bare metal kernel target (fallback)
+rustflags = [
+    "-C", "link-arg=-nostdlib",
+    "-C", "link-arg=-Tkernel.ld",
+    "-C", "target-cpu=generic",
+    "-C", "debuginfo=0",
+    "-C", "lto=true",
+    "-C", "panic=abort",
+    "-Z", "build-std=core,alloc",
+]
+
+[target.aarch64-unknown-syro]
+# Future ARM64 support
+rustflags = [
+    "-C", "target-cpu=generic",
+    "-C", "debuginfo=1",
+    "-C", "panic=unwind",
+]
+
+[target.riscv64gc-unknown-syro]
+# Future RISC-V support
+rustflags = [
+    "-C", "target-cpu=generic",
+    "-C", "debuginfo=1",
+    "-C", "panic=unwind",
+]
+
+[alias]
+# Build system commands
+xtask = "run --package xtask --"
+
+# Kernel builds
+kernel = "build --package kernel --target x86_64-unknown-syro-kernel"
+kernel-release = "build --package kernel --target x86_64-unknown-syro-kernel --release"
+kernel-check = "check --package kernel --target x86_64-unknown-syro-kernel"
+
+# Bootloader
+bootloader = "build --package bootloader --target x86_64-unknown-uefi"
+bootloader-release = "build --package bootloader --target x86_64-unknown-uefi --release"
+
+# System services
+services = "build --workspace --exclude kernel --exclude bootloader --target x86_64-unknown-syro"
+services-release = "build --workspace --exclude kernel --exclude bootloader --target x86_64-unknown-syro --release"
+
+# Full system image
+image = "run --package xtask -- build-image"
+image-release = "run --package xtask -- build-image --release"
+
+# QEMU execution
+run = "run --package xtask -- run --qemu"
+run-uefi = "run --package xtask -- run --qemu --uefi"
+run-kvm = "run --package xtask -- run --qemu --kvm"
+
+# Testing
+test = "run --package xtask -- test"
+test-kernel = "run --package xtask -- test-kernel"
+test-services = "run --package xtask -- test-services"
+test-all = "run --package xtask -- test-all"
+test-qemu = "run --package xtask -- test-qemu"
+
+# Package management
+package = "run --package cargo-syro --"
+pkg-build = "run --package cargo-syro -- build"
+pkg-create = "run --package cargo-syro -- package"
+pkg-verify = "run --package cargo-syro -- verify"
+pkg-sign = "run --package cargo-syro -- sign"
+pkg-publish = "run --package cargo-syro -- publish"
+
+# Documentation
+docs = "doc --workspace --open"
+docs-kernel = "doc --package kernel --open --target x86_64-unknown-syro-kernel"
+docs-sdk = "doc --package syro-sdk --open"
+
+# Clean
+clean = "clean"
+clean-all = "run --package xtask -- clean"
+
+# Release
+release = "run --package xtask -- release"
+release-preview = "run --package xtask -- release --channel preview"
+release-stable = "run --package xtask -- release --channel stable"
+
+# Development tools
+fmt = "fmt --all"
+clippy = "clippy --workspace --all-targets --all-features -- -D warnings"
+clippy-fix = "clippy --workspace --all-targets --all-features --fix --allow-dirty"
+
+# SDK development
+sdk = "build --package syro-sdk --target x86_64-unknown-syro"
+sdk-release = "build --package syro-sdk --target x86_64-unknown-syro --release"
+
+# Application builds
+app = "build --target x86_64-unknown-syro"
+app-release = "build --target x86_64-unknown-syro --release"
+
+[env]
+# Build environment
+RUST_BACKTRACE = "1"
+RUST_LOG = "info"
+
+# Paths
+SYRO_ROOT = { value = "", relative = true }
+SYRO_BUILD_DIR = "target"
+SYRO_OUTPUT_DIR = "target/syro"
+
+# Tool paths
+SYRO_QEMU_PATH = "qemu-system-x86_64"
+SYRO_LLD_PATH = "lld"
+SYRO_OBJCOPY = "llvm-objcopy"
+
+# Kernel configuration
+KERNEL_ARCH = "x86_64"
+KERNEL_LINKER_SCRIPT = "kernel/linker.ld"
+
+# Build flags
+SYRO_RELEASE = "0"
+SYRO_DEBUG = "1"
+
+# Feature flags
+SYRO_FEATURES = ""
+
+# Profile overrides
+[profile.dev]
+# Development profile - fast compilation
+opt-level = 0
+debug = true
+debug-assertions = true
+overflow-checks = true
+lto = false
+panic = 'unwind'
+incremental = true
+codegen-units = 256
+
+[profile.release]
+# Release profile - optimized binary
+opt-level = 3
+debug = false
+debug-assertions = false
+overflow-checks = false
+lto = true
+panic = 'abort'
+incremental = false
+codegen-units = 1
+strip = true
+
+[profile.test]
+# Test profile
+opt-level = 0
+debug = true
+debug-assertions = true
+overflow-checks = true
+lto = false
+panic = 'unwind'
+incremental = true
+
+[profile.bench]
+# Benchmark profile
+opt-level = 3
+debug = false
+debug-assertions = false
+overflow-checks = false
+lto = true
+panic = 'abort'
+incremental = false
+
+[profile.kernel-dev]
+# Development kernel profile
+inherits = "dev"
+opt-level = 1
+panic = 'abort'
+lto = false
+codegen-units = 16
+debug-assertions = true
+
+[profile.kernel-release]
+# Release kernel profile
+inherits = "release"
+opt-level = 3
+panic = 'abort'
+lto = true
+strip = true
+
+[profile.service-dev]
+# Development service profile
+inherits = "dev"
+opt-level = 1
+panic = 'unwind'
+lto = false
+
+[profile.service-release]
+# Release service profile
+inherits = "release"
+opt-level = 2
+panic = 'unwind'
+lto = true

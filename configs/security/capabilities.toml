@@ -1,0 +1,221 @@
+# ============================================================
+# Syro OS Capabilities Configuration
+# ============================================================
+# This file defines the capability-based security model
+# for Syro OS processes and users.
+
+# ============================================================
+# Capability Definitions
+# ============================================================
+
+[capabilities]
+# System administration capabilities
+sys_admin = { description = "Full system administration", level = "critical" }
+process_admin = { description = "Process management", level = "high" }
+memory_admin = { description = "Memory management", level = "high" }
+fs_admin = { description = "Filesystem management", level = "high" }
+device_admin = { description = "Device management", level = "critical" }
+net_admin = { description = "Network management", level = "high" }
+user_admin = { description = "User management", level = "critical" }
+security_admin = { description = "Security management", level = "critical" }
+audit_admin = { description = "Audit management", level = "high" }
+
+# Filesystem capabilities
+mount = { description = "Mount filesystems", level = "high" }
+unmount = { description = "Unmount filesystems", level = "high" }
+create_device = { description = "Create devices", level = "critical" }
+control_device = { description = "Control devices", level = "high" }
+raw_io = { description = "Raw I/O access", level = "critical" }
+raw_memory = { description = "Raw memory access", level = "critical" }
+
+# Process capabilities
+process_trace = { description = "Trace processes", level = "high" }
+process_schedule = { description = "Schedule processes", level = "high" }
+signal = { description = "Send signals", level = "medium" }
+create_process = { description = "Create processes", level = "medium" }
+terminate_process = { description = "Terminate processes", level = "high" }
+create_thread = { description = "Create threads", level = "medium" }
+terminate_thread = { description = "Terminate threads", level = "high" }
+
+# IPC capabilities
+ipc = { description = "IPC communication", level = "medium" }
+ipc_admin = { description = "IPC management", level = "high" }
+
+# Filesystem operation capabilities
+create_file = { description = "Create files", level = "low" }
+delete_file = { description = "Delete files", level = "medium" }
+write_file = { description = "Write files", level = "low" }
+read_file = { description = "Read files", level = "low" }
+execute_file = { description = "Execute files", level = "medium" }
+change_permissions = { description = "Change permissions", level = "high" }
+change_ownership = { description = "Change ownership", level = "critical" }
+
+# Networking capabilities
+create_socket = { description = "Create sockets", level = "medium" }
+connect_socket = { description = "Connect sockets", level = "medium" }
+bind_socket = { description = "Bind sockets", level = "medium" }
+listen_socket = { description = "Listen on sockets", level = "medium" }
+send_socket = { description = "Send on sockets", level = "medium" }
+receive_socket = { description = "Receive on sockets", level = "medium" }
+
+# User management capabilities
+manage_user = { description = "Manage users", level = "critical" }
+manage_group = { description = "Manage groups", level = "critical" }
+create_session = { description = "Create sessions", level = "medium" }
+manage_session = { description = "Manage sessions", level = "high" }
+
+# ============================================================
+# Default Capability Sets
+# ============================================================
+
+[default_sets]
+kernel = [
+    "sys_admin",
+    "process_admin",
+    "memory_admin",
+    "fs_admin",
+    "device_admin",
+    "net_admin",
+    "user_admin",
+    "security_admin",
+    "audit_admin",
+    "mount",
+    "unmount",
+    "create_device",
+    "control_device",
+    "raw_io",
+    "raw_memory",
+    "process_trace",
+    "process_schedule",
+    "signal",
+    "ipc",
+    "ipc_admin",
+    "create_process",
+    "terminate_process",
+    "create_thread",
+    "terminate_thread",
+    "create_file",
+    "delete_file",
+    "write_file",
+    "read_file",
+    "execute_file",
+    "change_permissions",
+    "change_ownership",
+    "create_socket",
+    "connect_socket",
+    "bind_socket",
+    "listen_socket",
+    "send_socket",
+    "receive_socket",
+    "manage_user",
+    "manage_group",
+    "create_session",
+    "manage_session",
+]
+
+init = [
+    "create_process",
+    "create_thread",
+    "create_file",
+    "read_file",
+    "write_file",
+    "execute_file",
+    "ipc",
+    "ipc_admin",
+    "create_socket",
+    "connect_socket",
+    "bind_socket",
+    "listen_socket",
+    "send_socket",
+    "receive_socket",
+    "create_session",
+    "manage_session",
+]
+
+system = [
+    "mount",
+    "unmount",
+    "create_file",
+    "read_file",
+    "write_file",
+    "execute_file",
+    "create_socket",
+    "connect_socket",
+    "bind_socket",
+    "listen_socket",
+    "send_socket",
+    "receive_socket",
+    "ipc",
+]
+
+user = [
+    "create_file",
+    "read_file",
+    "write_file",
+    "execute_file",
+    "create_process",
+    "create_thread",
+    "create_socket",
+    "connect_socket",
+    "send_socket",
+    "receive_socket",
+    "ipc",
+]
+
+application = [
+    "read_file",
+    "write_file",
+    "execute_file",
+    "create_socket",
+    "connect_socket",
+    "send_socket",
+    "receive_socket",
+    "ipc",
+]
+
+# ============================================================
+# Capability Level Definitions
+# ============================================================
+
+[levels]
+low = { description = "Low risk capabilities", requires_approval = false }
+medium = { description = "Medium risk capabilities", requires_approval = true }
+high = { description = "High risk capabilities", requires_approval = true }
+critical = { description = "Critical capabilities", requires_approval = true, requires_audit = true }
+
+# ============================================================
+# Audit Configuration
+# ============================================================
+
+[audit]
+enabled = true
+log_level = "info"
+max_size = "10MB"
+rotate = true
+rotate_count = 5
+events = [
+    "capability_grant",
+    "capability_revoke",
+    "capability_request",
+    "capability_deny",
+    "permission_change",
+    "security_violation",
+]
+
+# ============================================================
+# Permission Policies
+# ============================================================
+
+[permissions]
+default = "deny"
+allow_list = [
+    "read_file",
+    "write_file",
+    "create_file",
+]
+deny_list = [
+    "raw_io",
+    "raw_memory",
+    "sys_admin",
+    "security_admin",
+]

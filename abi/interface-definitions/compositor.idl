@@ -1,0 +1,484 @@
+/**
+ * Syro OS Compositor Interface Definition
+ * 
+ * This file defines the interfaces for the display compositor and
+ * window management system.
+ * 
+ * Version: 1.0.0
+ * Last Updated: 2026-07-20
+ */
+
+// ============================================================================
+// Core Types
+// ============================================================================
+
+/** Window identifier */
+typedef uint64_t window_t;
+
+/** Surface identifier */
+typedef uint64_t surface_t;
+
+/** Buffer identifier */
+typedef uint64_t buffer_t;
+
+/** Damage region */
+struct DamageRegion {
+    uint32_t x;
+    uint32_t y;
+    uint32_t width;
+    uint32_t height;
+    uint32_t count;
+};
+
+/** Rectangle */
+struct Rect {
+    int32_t x;
+    int32_t y;
+    uint32_t width;
+    uint32_t height;
+};
+
+/** Color (RGBA) */
+struct Color {
+    uint8_t r;
+    uint8_t g;
+    uint8_t b;
+    uint8_t a;
+};
+
+// ============================================================================
+// Compositor Service
+// ============================================================================
+
+/** Compositor service - manages display and window composition */
+interface CompositorService : Service {
+    /** Create a window */
+    window_t create_window(WindowAttributes attrs);
+    
+    /** Destroy a window */
+    int32 destroy_window(window_t window);
+    
+    /** Get window attributes */
+    WindowAttributes get_window_attrs(window_t window);
+    
+    /** Set window attributes */
+    int32 set_window_attrs(window_t window, WindowAttributes attrs);
+    
+    /** Map a window (make visible) */
+    int32 map_window(window_t window);
+    
+    /** Unmap a window (hide) */
+    int32 unmap_window(window_t window);
+    
+    /** Move a window */
+    int32 move_window(window_t window, int32 x, int32 y);
+    
+    /** Resize a window */
+    int32 resize_window(window_t window, uint32_t width, uint32_t height);
+    
+    /** Set window stacking order */
+    int32 raise_window(window_t window);
+    
+    /** Set window stacking order */
+    int32 lower_window(window_t window);
+    
+    /** Focus a window */
+    int32 focus_window(window_t window);
+    
+    /** Get focused window */
+    window_t get_focused_window();
+    
+    /** List all windows */
+    window_t[] list_windows();
+    
+    /** Attach a surface to a window */
+    int32 attach_surface(window_t window, surface_t surface);
+    
+    /** Detach a surface from a window */
+    int32 detach_surface(window_t window);
+    
+    /** Set cursor */
+    int32 set_cursor(Cursor cursor);
+    
+    /** Get cursor position */
+    Point get_cursor_position();
+    
+    /** Set cursor position */
+    int32 set_cursor_position(Point position);
+    
+    /** Toggle fullscreen */
+    int32 set_fullscreen(window_t window, bool fullscreen);
+    
+    /** Toggle maximized */
+    int32 set_maximized(window_t window, bool maximized);
+    
+    /** Set window opacity */
+    int32 set_opacity(window_t window, float opacity);
+    
+    /** Set window as always on top */
+    int32 set_always_on_top(window_t window, bool on_top);
+}
+
+/** Window attributes */
+struct WindowAttributes {
+    string title;
+    Rect position;
+    Rect min_size;
+    Rect max_size;
+    bool resizable;
+    bool movable;
+    bool decorated;
+    Color background;
+    uint32_t border_width;
+    Color border_color;
+    float opacity;
+    bool fullscreen;
+    bool maximized;
+    bool always_on_top;
+    bool visible;
+};
+
+/** Cursor */
+struct Cursor {
+    string name;
+    uint32_t width;
+    uint32_t height;
+    uint8_t[] data;
+    Point hot_spot;
+};
+
+/** Point */
+struct Point {
+    int32_t x;
+    int32_t y;
+};
+
+// ============================================================================
+// Window Manager Service
+// ============================================================================
+
+/** Window manager service - manages window layouts and interactions */
+interface WindowManagerService : Service {
+    /** Get layout manager */
+    LayoutManager get_layout_manager();
+    
+    /** Set layout manager */
+    int32 set_layout_manager(LayoutManager manager);
+    
+    /** Tile windows */
+    int32 tile_windows(TileLayout layout);
+    
+    /** Cascade windows */
+    int32 cascade_windows();
+    
+    /** Minimize window */
+    int32 minimize_window(window_t window);
+    
+    /** Restore window from minimize */
+    int32 restore_window(window_t window);
+    
+    /** Close window */
+    int32 close_window(window_t window);
+    
+    /** Get workspace */
+    uint32_t get_workspace();
+    
+    /** Switch workspace */
+    int32 switch_workspace(uint32_t workspace);
+    
+    /** Move window to workspace */
+    int32 move_to_workspace(window_t window, uint32_t workspace);
+    
+    /** Get workspaces */
+    uint32_t get_workspace_count();
+    
+    /** Add workspace */
+    int32 add_workspace(string name);
+    
+    /** Remove workspace */
+    int32 remove_workspace(uint32_t workspace);
+    
+    /** Get window rules */
+    WindowRule[] get_window_rules();
+    
+    /** Add window rule */
+    int32 add_window_rule(WindowRule rule);
+    
+    /** Remove window rule */
+    int32 remove_window_rule(uint64_t rule_id);
+}
+
+/** Window rule */
+struct WindowRule {
+    uint64_t id;
+    string window_class;
+    string window_title;
+    uint32_t workspace;
+    Rect position;
+    bool stick_to_workspace;
+    bool follow_focus;
+    bool stay_on_top;
+};
+
+/** Layout manager interface */
+interface LayoutManager {
+    void arrange_windows(window_t[] windows, Rect screen);
+    void on_window_added(window_t window);
+    void on_window_removed(window_t window);
+    void on_window_focus(window_t window);
+};
+
+/** Tile layout type */
+enum TileLayout {
+    TILE_AUTO = 0,
+    TILE_HORIZONTAL = 1,
+    TILE_VERTICAL = 2,
+    TILE_GRID = 3,
+    TILE_FLOATING = 4,
+};
+
+// ============================================================================
+// Surface and Buffer Management
+// ============================================================================
+
+/** Surface service - manages drawing surfaces and buffers */
+interface SurfaceService : Service {
+    /** Create a surface */
+    surface_t create_surface(SurfaceConfig config);
+    
+    /** Destroy a surface */
+    int32 destroy_surface(surface_t surface);
+    
+    /** Get surface configuration */
+    SurfaceConfig get_surface_config(surface_t surface);
+    
+    /** Create a buffer for a surface */
+    buffer_t create_buffer(surface_t surface, BufferConfig config);
+    
+    /** Destroy a buffer */
+    int32 destroy_buffer(buffer_t buffer);
+    
+    /** Map a buffer for writing */
+    uint8_t[] map_buffer(buffer_t buffer);
+    
+    /** Unmap a buffer */
+    int32 unmap_buffer(buffer_t buffer);
+    
+    /** Submit buffer for compositing */
+    int32 submit_buffer(surface_t surface, buffer_t buffer);
+    
+    /** Get current buffer */
+    buffer_t get_current_buffer(surface_t surface);
+    
+    /** Mark region as damaged */
+    int32 damage_region(surface_t surface, DamageRegion region);
+    
+    /** Mark entire surface as damaged */
+    int32 damage_all(surface_t surface);
+}
+
+/** Surface configuration */
+struct SurfaceConfig {
+    uint32_t width;
+    uint32_t height;
+    PixelFormat format;
+    bool double_buffered;
+    bool hw_accelerated;
+};
+
+/** Buffer configuration */
+struct BufferConfig {
+    uint32_t width;
+    uint32_t height;
+    PixelFormat format;
+    uint32_t stride;
+    uint32_t size;
+};
+
+/** Pixel format */
+enum PixelFormat {
+    PIXEL_RGB565 = 0,
+    PIXEL_RGB888 = 1,
+    PIXEL_RGBA8888 = 2,
+    PIXEL_BGR888 = 3,
+    PIXEL_BGRA8888 = 4,
+};
+
+// ============================================================================
+// GUI Toolkit Interface
+// ============================================================================
+
+/** GUI toolkit - provides widgets and UI components */
+interface GuiToolkit {
+    /** Create a window */
+    Window create_window(WindowAttributes attrs);
+    
+    /** Create a button */
+    Widget create_button(string label, ClickHandler handler);
+    
+    /** Create a label */
+    Widget create_label(string text);
+    
+    /** Create a text box */
+    Widget create_text_box(TextChangedHandler handler);
+    
+    /** Create a checkbox */
+    Widget create_checkbox(string label, bool checked, ToggleHandler handler);
+    
+    /** Create a slider */
+    Widget create_slider(uint32_t min, uint32_t max, uint32_t value, ValueChangedHandler handler);
+    
+    /** Create a menu */
+    Widget create_menu(MenuItem[] items);
+    
+    /** Create a container */
+    Widget create_container(ContainerLayout layout);
+    
+    /** Layout widgets */
+    LayoutResult layout_widgets(Widget[] widgets, Rect available);
+    
+    /** Render widgets */
+    int32 render_widgets(Widget[] widgets, surface_t surface);
+}
+
+/** Widget handle */
+typedef uint64_t Widget;
+
+/** Window handle */
+typedef uint64_t Window;
+
+/** Click handler */
+interface ClickHandler {
+    void on_click(Widget widget);
+};
+
+/** Text changed handler */
+interface TextChangedHandler {
+    void on_text_changed(Widget widget, string text);
+};
+
+/** Toggle handler */
+interface ToggleHandler {
+    void on_toggle(Widget widget, bool checked);
+};
+
+/** Value changed handler */
+interface ValueChangedHandler {
+    void on_value_changed(Widget widget, uint32_t value);
+};
+
+/** Menu item */
+struct MenuItem {
+    string label;
+    string shortcut;
+    bool enabled;
+    bool checked;
+    MenuAction action;
+};
+
+/** Menu action */
+interface MenuAction {
+    void on_action(MenuItem item);
+};
+
+/** Container layout */
+enum ContainerLayout {
+    LAYOUT_VERTICAL = 0,
+    LAYOUT_HORIZONTAL = 1,
+    LAYOUT_GRID = 2,
+    LAYOUT_FLOATING = 3,
+};
+
+/** Layout result */
+struct LayoutResult {
+    Rect[] positions;
+    bool[] visible;
+    uint32_t total_height;
+    uint32_t total_width;
+};
+
+// ============================================================================
+// Input System
+// ============================================================================
+
+/** Input service - manages keyboard, mouse, and touch input */
+interface InputService {
+    /** Register input handler */
+    int32 register_handler(InputHandler handler);
+    
+    /** Unregister input handler */
+    int32 unregister_handler(uint64_t handler_id);
+    
+    /** Get keyboard state */
+    KeyboardState get_keyboard_state();
+    
+    /** Get mouse state */
+    MouseState get_mouse_state();
+    
+    /** Set keyboard layout */
+    int32 set_keyboard_layout(string layout);
+    
+    /** Get keyboard layout */
+    string get_keyboard_layout();
+    
+    /** Set mouse acceleration */
+    int32 set_mouse_acceleration(float acceleration);
+    
+    /** Set mouse sensitivity */
+    int32 set_mouse_sensitivity(float sensitivity);
+}
+
+/** Input handler */
+interface InputHandler {
+    void on_key_event(KeyEvent event);
+    void on_mouse_event(MouseEvent event);
+    void on_touch_event(TouchEvent event);
+};
+
+/** Key event */
+struct KeyEvent {
+    uint32_t keycode;
+    uint32_t scancode;
+    string character;
+    bool pressed;
+    bool repeated;
+    KeyModifiers modifiers;
+};
+
+/** Key modifiers */
+struct KeyModifiers {
+    bool shift;
+    bool control;
+    bool alt;
+    bool meta;
+    bool caps_lock;
+    bool num_lock;
+    bool scroll_lock;
+};
+
+/** Mouse event */
+struct MouseEvent {
+    Point position;
+    Point delta;
+    MouseButtons buttons;
+    int32_t wheel_delta;
+    bool pressed;
+};
+
+/** Mouse buttons */
+struct MouseButtons {
+    bool left;
+    bool right;
+    bool middle;
+    bool button4;
+    bool button5;
+};
+
+/** Touch event */
+struct TouchEvent {
+    uint32_t id;
+    Point position;
+    uint32_t pressure;
+    bool pressed;
+    bool moved;
+};

@@ -1,0 +1,39 @@
+[package]
+name = "{{project-name}}"
+version = "0.1.0"
+edition = "2024"
+authors = ["{{author}}"]
+description = "{{description}}"
+license = "{{license}}"
+repository = "{{repository}}"
+
+[dependencies]
+# Syro OS SDK
+syro-sdk = { version = "0.1", path = "../../sdk/syro-sdk" }
+syro-gui = { version = "0.1", path = "../../sdk/syro-gui" }
+syro-fs = { version = "0.1", path = "../../sdk/syro-fs" }
+syro-settings = { version = "0.1", path = "../../sdk/syro-settings" }
+syro-notify = { version = "0.1", path = "../../sdk/syro-notify" }
+syro-package = { version = "0.1", path = "../../sdk/syro-package" }
+
+# Optional dependencies
+# syro-net = { version = "0.1", path = "../../sdk/syro-net" }
+# syro-media = { version = "0.1", path = "../../sdk/syro-media" }
+
+[lib]
+crate-type = ["cdylib"]
+
+[[bin]]
+name = "{{project-name}}"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+debug = false
+lto = true
+panic = 'abort'
+
+[profile.dev]
+opt-level = 0
+debug = true
+panic = 'unwind'

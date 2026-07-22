@@ -1,0 +1,104 @@
+{
+    "arch": "x86_64",
+    "data-layout": "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128",
+    "linker-flavor": "lld",
+    "linker": "rust-lld",
+    "llvm-target": "x86_64-unknown-syro",
+    "max-atomic-width": 64,
+    "metadata": {
+        "description": "Syro OS user-space target",
+        "vendor": "syro"
+    },
+    "os": "syro",
+    "target-endian": "little",
+    "target-pointer-width": "64",
+    "target-family": ["unix", "syro"],
+    "target-c-int-width": "32",
+    "env": "gnu",
+    "vendor": "syro",
+    "arch": "x86_64",
+    "cpu": "x86-64",
+    "features": "+cx16,+lahf-sahf,+sse,+sse2,+sse3,+sse4.1,+sse4.2,+ssse3",
+    "panic-strategy": "unwind",
+    "dynamic-linking": false,
+    "executables": true,
+    "relocation-model": "pic",
+    "code-model": "large",
+    "tls-model": "initial-exec",
+    "position-independent-executables": true,
+    "has-rpath": false,
+    "no-default-libraries": false,
+    "default-hidden-visibility": false,
+    "is-builtin": false,
+    "linker-is-gnu": true,
+    "allow-asm": true,
+    "obj-is-bitcode": false,
+    "requires-uwtable": true,
+    "is-like-solaris": false,
+    "is-like-windows": false,
+    "is-like-msvc": false,
+    "is-like-android": false,
+    "is-like-ios": false,
+    "is-like-macos": false,
+    "is-like-linux": false,
+    "is-like-bsd": false,
+    "is-like-sysv": false,
+    "is-like-minix": false,
+    "is-like-hurd": false,
+    "is-like-illumos": false,
+    "pre-link-args": {
+        "lld": [
+            "--no-rosegment",
+            "--gc-sections"
+        ]
+    },
+    "post-link-args": {
+        "lld": []
+    },
+    "link-args": [
+        "-lc",
+        "-lgcc",
+        "-lssp_nonshared",
+        "-lm"
+    ],
+    "pre-link-objects": {
+        "self-contained": [
+            "crt1.o",
+            "crti.o",
+            "crtbegin.o"
+        ]
+    },
+    "post-link-objects": {
+        "self-contained": [
+            "crtend.o",
+            "crtn.o"
+        ]
+    },
+    "exe-suffix": "",
+    "dll-prefix": "lib",
+    "dll-suffix": ".so",
+    "dll-stub-suffix": ".so",
+    "main-needs-argc-argv": true,
+    "support-argv0-removal": false,
+    "requires-mcount": false,
+    "archive-format": "gnu",
+    "naming": "gnu",
+    "has-elf-tls": true,
+    "has-rpath": false,
+    "has-thread-local": true,
+    "relro-level": "full",
+    "stack-probes": "inline",
+    "supported-sanitizers": [
+        "address",
+        "leak",
+        "memory",
+        "thread"
+    ],
+    "supported-split-debuginfo": [
+        "packed",
+        "unpacked",
+        "off"
+    ],
+    "support_sync": true,
+    "target_abi": "gnu"
+}

@@ -1,0 +1,234 @@
+# ============================================================
+# Syro OS Init Service Configuration
+# ============================================================
+# This file configures the init service (PID 1) for Syro OS.
+
+[init]
+name = "Syro OS Init"
+version = "1.0.0"
+description = "System initialization and process management"
+pid = 1
+
+# ============================================================
+# Boot Configuration
+# ============================================================
+
+[boot]
+timeout = 3
+default_target = "default"
+console = "/dev/console"
+kernel = "/boot/kernel.elf"
+initrd = "/boot/initrd.img"
+
+# Boot targets
+[[boot.targets]]
+name = "default"
+description = "Default boot target"
+services = ["all"]
+
+[[boot.targets]]
+name = "recovery"
+description = "Recovery mode"
+services = ["core", "recovery"]
+
+[[boot.targets]]
+name = "single-user"
+description = "Single user mode"
+services = ["core"]
+
+[[boot.targets]]
+name = "multi-user"
+description = "Multi user mode"
+services = ["core", "network", "session"]
+
+[[boot.targets]]
+name = "graphical"
+description = "Graphical mode"
+services = ["all"]
+
+# ============================================================
+# Runlevels
+# ============================================================
+
+[runlevels]
+default = "default"
+available = ["default", "recovery", "single-user", "multi-user", "graphical"]
+
+# ============================================================
+# Process Configuration
+# ============================================================
+
+[process]
+max_processes = 1024
+max_threads = 2048
+max_files = 4096
+max_pending_signals = 64
+
+# ============================================================
+# Signal Handling
+# ============================================================
+
+[signals]
+handle = [
+    "SIGHUP",
+    "SIGINT",
+    "SIGQUIT",
+    "SIGTERM",
+    "SIGCHLD",
+    "SIGUSR1",
+    "SIGUSR2",
+]
+
+ignore = [
+    "SIGPIPE",
+    "SIGURG",
+]
+
+default_action = "terminate"
+
+# ============================================================
+# Resource Limits
+# ============================================================
+
+[limits]
+cpu = "unlimited"
+memory = "unlimited"
+stack = "8MB"
+core = "unlimited"
+nofile = 4096
+nproc = 1024
+
+# ============================================================
+# Environment
+# ============================================================
+
+[environment]
+PATH = "/system/bin:/usr/bin:/usr/local/bin"
+HOME = "/root"
+SHELL = "/bin/ion"
+TERM = "xterm-256color"
+LANG = "en_US.UTF-8"
+LC_ALL = "en_US.UTF-8"
+
+# ============================================================
+# System Configuration
+# ============================================================
+
+[system]
+hostname = "syro"
+domain = "local"
+timezone = "UTC"
+locale = "en_US.UTF-8"
+keymap = "us"
+
+# ============================================================
+# Logging
+# ============================================================
+
+[logging]
+level = "info"
+console = true
+file = "/var/log/init.log"
+max_size = "10MB"
+rotate = true
+rotate_count = 5
+
+# ============================================================
+# Crash Handling
+# ============================================================
+
+[crash]
+dump = true
+reboot = false
+panic_timeout = 10
+kexec = false
+
+# ============================================================
+# Security
+# ============================================================
+
+[security]
+secure_level = 1
+selinux = false
+capabilities = [
+    "sys_admin",
+    "process_admin",
+    "fs_admin",
+    "device_admin",
+    "net_admin",
+    "user_admin",
+    "security_admin",
+    "audit_admin",
+]
+
+# ============================================================
+# Module Loading
+# ============================================================
+
+[modules]
+load = [
+    "kernel",
+    "filesystem",
+    "network",
+    "security",
+    "drivers",
+    "process",
+    "memory",
+]
+
+blacklist = [
+    "experimental",
+    "debug",
+]
+
+# ============================================================
+# Init Scripts
+# ============================================================
+
+[[scripts]]
+name = "network"
+path = "/etc/init.d/network"
+order = 10
+type = "startup"
+
+[[scripts]]
+name = "storage"
+path = "/etc/init.d/storage"
+order = 5
+type = "startup"
+
+[[scripts]]
+name = "services"
+path = "/etc/init.d/services"
+order = 20
+type = "startup"
+
+[[scripts]]
+name = "desktop"
+path = "/etc/init.d/desktop"
+order = 30
+type = "startup"
+
+# ============================================================
+# Shutdown
+# ============================================================
+
+[shutdown]
+timeout = 30
+scripts = [
+    "/etc/init.d/desktop stop",
+    "/etc/init.d/services stop",
+    "/etc/init.d/network stop",
+    "/etc/init.d/storage stop",
+]
+reboot_command = "reboot"
+poweroff_command = "poweroff"
+
+# ============================================================
+# Emergency Shell
+# ============================================================
+
+[emergency]
+shell = "/bin/ion"
+enabled = true
+timeout = 10

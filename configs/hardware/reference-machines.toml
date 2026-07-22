@@ -1,0 +1,347 @@
+# ============================================================
+# Syro OS Reference Hardware Machines
+# ============================================================
+# This file defines the reference hardware configurations
+# for Syro OS testing and certification.
+
+# ============================================================
+# QEMU Reference Machine
+# ============================================================
+
+[[machines]]
+name = "qemu-reference"
+type = "virtual"
+description = "QEMU reference machine for development and testing"
+target = "qemu"
+architecture = "x86_64"
+
+[cpu]
+model = "qemu64"
+cores = 4
+threads = 1
+features = ["sse4.2", "avx", "avx2"]
+
+[memory]
+size = 4096 # MB
+type = "ddr4"
+speed = 2400 # MHz
+
+[storage]
+type = "virtio-blk"
+size = 20480 # MB
+controller = "virtio"
+
+[network]
+type = "virtio-net"
+mac = "52:54:00:12:34:56"
+
+[display]
+type = "virtio-gpu"
+resolution = "1920x1080"
+depth = 32
+framebuffer = true
+
+[audio]
+type = "hda"
+model = "intel-hda"
+
+[input]
+keyboard = "usb"
+mouse = "usb"
+
+[boot]
+order = ["cdrom", "hd"]
+uefi = true
+secure_boot = false
+
+[devices]
+usb = true
+pci = true
+acpi = true
+
+[serial]
+enabled = true
+port = "COM1"
+baud = 115200
+
+[features]
+kvm = true
+virtio = true
+acpi = true
+smp = true
+pci = true
+
+# ============================================================
+# Reference PC (Intel)
+# ============================================================
+
+[[machines]]
+name = "reference-pc-intel"
+type = "physical"
+description = "Reference PC with Intel processor"
+architecture = "x86_64"
+
+[cpu]
+model = "Intel Core i5-8400"
+cores = 6
+threads = 6
+features = ["sse4.2", "avx2", "aes", "rdrand", "smep", "smap"]
+
+[memory]
+size = 16384 # MB
+type = "ddr4"
+speed = 2666 # MHz
+slots = 2
+
+[storage]
+type = "nvme"
+size = 512000 # MB (512 GB)
+controller = "nvme"
+
+[network]
+type = "e1000e"
+mac = "auto"
+
+[display]
+type = "intel"
+resolution = "1920x1080"
+depth = 32
+gpu = "Intel UHD Graphics 630"
+
+[audio]
+type = "hda"
+model = "realtek"
+
+[input]
+keyboard = "ps2"
+mouse = "usb"
+
+[boot]
+order = ["hd", "usb"]
+uefi = true
+secure_boot = true
+
+[devices]
+usb = true
+pci = true
+acpi = true
+tpm = true
+
+[serial]
+enabled = false
+
+[features]
+kvm = false
+virtio = false
+acpi = true
+smp = true
+pci = true
+tpm = true
+secure_boot = true
+
+# ============================================================
+# Reference Laptop (AMD)
+# ============================================================
+
+[[machines]]
+name = "reference-laptop-amd"
+type = "physical"
+description = "Reference laptop with AMD processor"
+architecture = "x86_64"
+
+[cpu]
+model = "AMD Ryzen 5 4500U"
+cores = 6
+threads = 6
+features = ["sse4.2", "avx2", "aes", "rdrand", "smep", "smap"]
+
+[memory]
+size = 8192 # MB
+type = "ddr4"
+speed = 3200 # MHz
+slots = 2
+
+[storage]
+type = "nvme"
+size = 256000 # MB (256 GB)
+controller = "nvme"
+
+[network]
+type = "wifi"
+mac = "auto"
+
+[display]
+type = "amd"
+resolution = "1920x1080"
+depth = 32
+gpu = "AMD Radeon Graphics"
+
+[audio]
+type = "hda"
+model = "realtek"
+
+[input]
+keyboard = "ps2"
+mouse = "touchpad"
+touchscreen = true
+
+[boot]
+order = ["hd", "usb"]
+uefi = true
+secure_boot = true
+
+[devices]
+usb = true
+pci = true
+acpi = true
+tpm = true
+bluetooth = true
+
+[serial]
+enabled = false
+
+[features]
+kvm = false
+virtio = false
+acpi = true
+smp = true
+pci = true
+tpm = true
+secure_boot = true
+bluetooth = true
+
+# ============================================================
+# ARM64 Reference (Raspberry Pi)
+# ============================================================
+
+[[machines]]
+name = "reference-arm64-pi"
+type = "physical"
+description = "Raspberry Pi 4 reference machine"
+architecture = "aarch64"
+
+[cpu]
+model = "ARM Cortex-A72"
+cores = 4
+threads = 4
+features = ["neon", "crc", "crypto"]
+
+[memory]
+size = 4096 # MB
+type = "lpddr4"
+speed = 3200 # MHz
+slots = 0
+
+[storage]
+type = "sd"
+size = 32000 # MB (32 GB)
+controller = "sdhci"
+
+[network]
+type = "ethernet"
+mac = "auto"
+
+[display]
+type = "hdmi"
+resolution = "1920x1080"
+depth = 32
+gpu = "VideoCore VI"
+
+[audio]
+type = "hdmi"
+model = "hdmi"
+
+[input]
+keyboard = "usb"
+mouse = "usb"
+
+[boot]
+order = ["sd", "usb"]
+uefi = false
+secure_boot = false
+
+[devices]
+usb = true
+pci = false
+acpi = false
+tpm = false
+gpio = true
+
+[serial]
+enabled = true
+port = "UART0"
+baud = 115200
+
+[features]
+kvm = false
+virtio = false
+acpi = false
+smp = true
+pci = false
+gpio = true
+
+# ============================================================
+# RISC-V Reference (Virtual)
+# ============================================================
+
+[[machines]]
+name = "reference-riscv64-virt"
+type = "virtual"
+description = "RISC-V virtual reference machine"
+target = "qemu"
+architecture = "riscv64"
+
+[cpu]
+model = "rv64gc"
+cores = 4
+threads = 1
+features = ["m", "a", "f", "d", "c"]
+
+[memory]
+size = 2048 # MB
+type = "ddr4"
+speed = 2400 # MHz
+
+[storage]
+type = "virtio-blk"
+size = 10240 # MB (10 GB)
+controller = "virtio"
+
+[network]
+type = "virtio-net"
+mac = "52:54:00:12:34:56"
+
+[display]
+type = "virtio-gpu"
+resolution = "1024x768"
+depth = 32
+framebuffer = true
+
+[audio]
+type = "none"
+
+[input]
+keyboard = "usb"
+mouse = "usb"
+
+[boot]
+order = ["cdrom", "hd"]
+uefi = false
+secure_boot = false
+
+[devices]
+usb = true
+pci = true
+acpi = false
+
+[serial]
+enabled = true
+port = "COM1"
+baud = 115200
+
+[features]
+kvm = false
+virtio = true
+acpi = false
+smp = true
+pci = true

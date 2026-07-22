@@ -1,0 +1,998 @@
+/**
+ * Syro OS Kernel Interface Definition
+ * 
+ * This file defines the stable interface between the kernel and:
+ * - User-space applications (via system calls)
+ * - Device drivers
+ * - System services
+ * 
+ * Version: 1.0.0
+ * Last Updated: 2026-07-20
+ */
+
+// ============================================================================
+// Core Types
+// ============================================================================
+
+/** Process identifier */
+typedef uint32 pid_t;
+
+/** Thread identifier */
+typedef uint32 tid_t;
+
+/** User identifier */
+typedef uint32 uid_t;
+
+/** Group identifier */
+typedef uint32 gid_t;
+
+/** File descriptor */
+typedef int32 fd_t;
+
+/** Handle for kernel objects */
+typedef uint64 handle_t;
+
+/** Size in bytes */
+typedef uint64 size_t;
+
+/** Offset in bytes */
+typedef int64 offset_t;
+
+/** Time in nanoseconds */
+typedef uint64 time_t;
+
+/** Error code (0 = success, negative = error) */
+typedef int32 errno_t;
+
+// ============================================================================
+// Error Codes
+// ============================================================================
+
+enum Errno {
+    SUCCESS = 0,
+    EPERM = 1,
+    ENOENT = 2,
+    ESRCH = 3,
+    EINTR = 4,
+    EIO = 5,
+    ENXIO = 6,
+    E2BIG = 7,
+    ENOEXEC = 8,
+    EBADF = 9,
+    ECHILD = 10,
+    EAGAIN = 11,
+    ENOMEM = 12,
+    EACCES = 13,
+    EFAULT = 14,
+    ENOTBLK = 15,
+    EBUSY = 16,
+    EEXIST = 17,
+    EXDEV = 18,
+    ENODEV = 19,
+    ENOTDIR = 20,
+    EISDIR = 21,
+    EINVAL = 22,
+    ENFILE = 23,
+    EMFILE = 24,
+    ENOTTY = 25,
+    ETXTBSY = 26,
+    EFBIG = 27,
+    ENOSPC = 28,
+    ESPIPE = 29,
+    EROFS = 30,
+    EMLINK = 31,
+    EPIPE = 32,
+    EDOM = 33,
+    ERANGE = 34,
+    EDEADLK = 35,
+    ENAMETOOLONG = 36,
+    ENOLCK = 37,
+    ENOSYS = 38,
+    ENOTEMPTY = 39,
+    ELOOP = 40,
+    EWOULDBLOCK = 41,
+    ENOMSG = 42,
+    EIDRM = 43,
+    ECONNREFUSED = 111,
+    ETIMEDOUT = 110,
+    EADDRINUSE = 98,
+    EADDRNOTAVAIL = 99,
+    ENETDOWN = 100,
+    ENETUNREACH = 101,
+    ENETRESET = 102,
+    ECONNABORTED = 103,
+    ECONNRESET = 104,
+    ENOBUFS = 105,
+    EISCONN = 106,
+    ENOTCONN = 107,
+    ESHUTDOWN = 108,
+    ETOOMANYREFS = 109,
+    EHOSTDOWN = 112,
+    EHOSTUNREACH = 113,
+    EALREADY = 114,
+    EINPROGRESS = 115,
+    ESTALE = 116,
+    EUCLEAN = 117,
+    EDQUOT = 122,
+    ENOMEDIUM = 123,
+    EMEDIUMTYPE = 124,
+    ECANCELED = 125,
+};
+
+// ============================================================================
+// Process Management
+// ============================================================================
+
+/** Process state */
+enum ProcessState {
+    PROCESS_CREATED = 0,
+    PROCESS_READY = 1,
+    PROCESS_RUNNING = 2,
+    PROCESS_BLOCKED = 3,
+    PROCESS_SLEEPING = 4,
+    PROCESS_TERMINATED = 5,
+    PROCESS_ZOMBIE = 6,
+};
+
+/** Process priority */
+enum ProcessPriority {
+    PRIORITY_IDLE = 0,
+    PRIORITY_LOW = 1,
+    PRIORITY_NORMAL = 2,
+    PRIORITY_HIGH = 3,
+    PRIORITY_REALTIME = 4,
+};
+
+/** Process information */
+struct ProcessInfo {
+    pid_t pid;
+    pid_t ppid;
+    uint32_t uid;
+    uint32_t gid;
+    ProcessPriority priority;
+    ProcessState state;
+    uint64_t cpu_time;
+    uint64_t memory_used;
+    char name[64];
+};
+
+/** Spawn a new process */
+syscall ProcessSpawn = 0;
+/**
+ * @param path Path to executable
+ * @param argv Null-terminated argument list
+ * @param envp Null-terminated environment list
+ * @return PID of new process, or negative error code
+ */
+
+/** Exit the current process */
+syscall ProcessExit = 1;
+/**
+ * @param code Exit code
+ * @return Does not return
+ */
+
+/** Wait for a process to exit */
+syscall ProcessWait = 2;
+/**
+ * @param pid Process ID to wait for (-1 = any)
+ * @param status Pointer to store exit status
+ * @param options Wait options
+ * @return PID of exited process, or negative error code
+ */
+
+/** Kill a process */
+syscall ProcessKill = 3;
+/**
+ * @param pid Process ID to kill
+ * @param signal Signal to send
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Get process information */
+syscall ProcessInfo = 4;
+/**
+ * @param pid Process ID
+ * @param info Pointer to ProcessInfo structure
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Yield the CPU */
+syscall ProcessYield = 5;
+/**
+ * @return 0 on success
+ */
+
+/** Sleep for a duration */
+syscall ProcessSleep = 6;
+/**
+ * @param milliseconds Milliseconds to sleep
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Get current process ID */
+syscall ProcessGetPid = 7;
+/**
+ * @return Current PID
+ */
+
+/** Get current thread ID */
+syscall ProcessGetTid = 8;
+/**
+ * @return Current TID
+ */
+
+/** Set process priority */
+syscall ProcessSetPriority = 9;
+/**
+ * @param pid Process ID
+ * @param priority New priority
+ * @return 0 on success, negative error code on failure
+ */
+
+// ============================================================================
+// Memory Management
+// ============================================================================
+
+/** Memory protection flags */
+enum MemoryProtection {
+    PROT_NONE = 0,
+    PROT_READ = 1 << 0,
+    PROT_WRITE = 1 << 1,
+    PROT_EXEC = 1 << 2,
+};
+
+/** Memory mapping flags */
+enum MemoryFlags {
+    MAP_PRIVATE = 1 << 0,
+    MAP_SHARED = 1 << 1,
+    MAP_FIXED = 1 << 2,
+    MAP_ANONYMOUS = 1 << 3,
+    MAP_GROWSDOWN = 1 << 4,
+};
+
+/** Map memory */
+syscall MemoryMap = 20;
+/**
+ * @param addr Desired address (0 = any)
+ * @param length Size in bytes
+ * @param prot Protection flags
+ * @param flags Mapping flags
+ * @param fd File descriptor (or -1 for anonymous)
+ * @param offset Offset in file
+ * @return Mapped address, or negative error code
+ */
+
+/** Unmap memory */
+syscall MemoryUnmap = 21;
+/**
+ * @param addr Address to unmap
+ * @param length Size in bytes
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Change memory protection */
+syscall MemoryProtect = 22;
+/**
+ * @param addr Address to protect
+ * @param length Size in bytes
+ * @param prot New protection flags
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Allocate memory */
+syscall MemoryAlloc = 23;
+/**
+ * @param size Size in bytes
+ * @return Allocated address, or negative error code
+ */
+
+/** Free memory */
+syscall MemoryFree = 24;
+/**
+ * @param addr Address to free
+ * @param size Size in bytes
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Create shared memory */
+syscall MemorySharedCreate = 25;
+/**
+ * @param size Size in bytes
+ * @return Shared memory ID, or negative error code
+ */
+
+/** Map shared memory */
+syscall MemorySharedMap = 26;
+/**
+ * @param id Shared memory ID
+ * @param addr Desired address (0 = any)
+ * @return Mapped address, or negative error code
+ */
+
+/** Unmap shared memory */
+syscall MemorySharedUnmap = 27;
+/**
+ * @param addr Address to unmap
+ * @return 0 on success, negative error code on failure
+ */
+
+// ============================================================================
+// Filesystem
+// ============================================================================
+
+/** File type */
+enum FileType {
+    FT_REGULAR = 0,
+    FT_DIRECTORY = 1,
+    FT_CHAR_DEVICE = 2,
+    FT_BLOCK_DEVICE = 3,
+    FT_FIFO = 4,
+    FT_SOCKET = 5,
+    FT_SYMLINK = 6,
+    FT_SPECIAL = 7,
+};
+
+/** Open flags */
+enum OpenFlags {
+    O_RDONLY = 1 << 0,
+    O_WRONLY = 1 << 1,
+    O_RDWR = 1 << 0 | 1 << 1,
+    O_CREAT = 1 << 2,
+    O_TRUNC = 1 << 3,
+    O_APPEND = 1 << 4,
+    O_EXCL = 1 << 5,
+    O_NONBLOCK = 1 << 6,
+    O_SYNC = 1 << 7,
+};
+
+/** File statistics */
+struct FileStat {
+    uint64_t size;
+    uint64_t blocks;
+    uint64_t block_size;
+    uint32_t mode;
+    uint32_t uid;
+    uint32_t gid;
+    uint32_t nlink;
+    uint64_t mtime;
+    uint64_t ctime;
+    uint64_t atime;
+};
+
+/** Open a file */
+syscall FileOpen = 30;
+/**
+ * @param path File path
+ * @param flags Open flags
+ * @return File descriptor, or negative error code
+ */
+
+/** Close a file */
+syscall FileClose = 31;
+/**
+ * @param fd File descriptor
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Read from a file */
+syscall FileRead = 32;
+/**
+ * @param fd File descriptor
+ * @param buf Buffer to read into
+ * @param count Number of bytes to read
+ * @return Number of bytes read, or negative error code
+ */
+
+/** Write to a file */
+syscall FileWrite = 33;
+/**
+ * @param fd File descriptor
+ * @param buf Buffer to write from
+ * @param count Number of bytes to write
+ * @return Number of bytes written, or negative error code
+ */
+
+/** Seek in a file */
+syscall FileSeek = 34;
+/**
+ * @param fd File descriptor
+ * @param offset Offset to seek
+ * @param whence Seek origin (0=start, 1=current, 2=end)
+ * @return New file offset, or negative error code
+ */
+
+/** Get file statistics */
+syscall FileStat = 35;
+/**
+ * @param fd File descriptor
+ * @param stat Pointer to FileStat structure
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Truncate a file */
+syscall FileTruncate = 36;
+/**
+ * @param fd File descriptor
+ * @param size New file size
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Sync a file */
+syscall FileSync = 37;
+/**
+ * @param fd File descriptor
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Create a directory */
+syscall FileMkdir = 38;
+/**
+ * @param path Directory path
+ * @param mode Directory permissions
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Remove a directory */
+syscall FileRmdir = 39;
+/**
+ * @param path Directory path
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Unlink a file */
+syscall FileUnlink = 40;
+/**
+ * @param path File path
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Rename a file */
+syscall FileRename = 41;
+/**
+ * @param old_path Old path
+ * @param new_path New path
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Read a directory */
+syscall FileReadDir = 42;
+/**
+ * @param path Directory path
+ * @param entries Pointer to directory entries buffer
+ * @param count Maximum number of entries
+ * @return Number of entries read, or negative error code
+ */
+
+/** Change file permissions */
+syscall FileChmod = 43;
+/**
+ * @param path File path
+ * @param mode New permissions
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Change file ownership */
+syscall FileChown = 44;
+/**
+ * @param path File path
+ * @param uid New owner ID
+ * @param gid New group ID
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Mount a filesystem */
+syscall FileMount = 45;
+/**
+ * @param source Source device or path
+ * @param target Mount point
+ * @param fs_type Filesystem type
+ * @param flags Mount flags
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Unmount a filesystem */
+syscall FileUnmount = 46;
+/**
+ * @param target Mount point
+ * @return 0 on success, negative error code on failure
+ */
+
+// ============================================================================
+// IPC (Inter-Process Communication)
+// ============================================================================
+
+/** IPC flags */
+enum IpcFlags {
+    IPC_SYNC = 1 << 0,
+    IPC_RELIABLE = 1 << 1,
+    IPC_BROADCAST = 1 << 2,
+    IPC_URGENT = 1 << 3,
+};
+
+/** IPC priority */
+enum IpcPriority {
+    IPC_PRIO_LOW = 0,
+    IPC_PRIO_NORMAL = 1,
+    IPC_PRIO_HIGH = 2,
+    IPC_PRIO_CRITICAL = 3,
+};
+
+/** IPC Message */
+struct Message {
+    uint64_t id;
+    pid_t sender;
+    pid_t receiver;
+    uint64_t type;
+    uint32_t flags;
+    IpcPriority priority;
+    size_t data_len;
+    uint8_t data[0];
+};
+
+/** Create a channel */
+syscall IpcChannelCreate = 50;
+/**
+ * @param name Channel name
+ * @return Channel ID, or negative error code
+ */
+
+/** Destroy a channel */
+syscall IpcChannelDestroy = 51;
+/**
+ * @param id Channel ID
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Send a message through a channel */
+syscall IpcChannelSend = 52;
+/**
+ * @param id Channel ID
+ * @param data Message data
+ * @param len Message length
+ * @return Number of bytes sent, or negative error code
+ */
+
+/** Receive a message from a channel */
+syscall IpcChannelReceive = 53;
+/**
+ * @param id Channel ID
+ * @param buffer Buffer to receive into
+ * @param len Buffer length
+ * @return Number of bytes received, or negative error code
+ */
+
+/** Create a port */
+syscall IpcPortCreate = 54;
+/**
+ * @param name Port name
+ * @return Port ID, or negative error code
+ */
+
+/** Destroy a port */
+syscall IpcPortDestroy = 55;
+/**
+ * @param id Port ID
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Send a message to a port */
+syscall IpcPortSend = 56;
+/**
+ * @param id Port ID
+ * @param data Message data
+ * @param len Message length
+ * @return Number of bytes sent, or negative error code
+ */
+
+/** Receive a message from a port */
+syscall IpcPortReceive = 57;
+/**
+ * @param id Port ID
+ * @param buffer Buffer to receive into
+ * @param len Buffer length
+ * @return Number of bytes received, or negative error code
+ */
+
+/** Process a message on a port */
+syscall IpcPortProcess = 58;
+/**
+ * @param id Port ID
+ * @return 1 if message was processed, 0 if no message, negative error on failure
+ */
+
+// ============================================================================
+// Networking
+// ============================================================================
+
+/** Address family */
+enum AddressFamily {
+    AF_INET = 0,
+    AF_INET6 = 1,
+    AF_UNIX = 2,
+};
+
+/** Socket type */
+enum SocketType {
+    SOCK_STREAM = 0,
+    SOCK_DGRAM = 1,
+    SOCK_RAW = 2,
+};
+
+/** Socket address */
+struct SocketAddress {
+    AddressFamily family;
+    uint16_t port;
+    uint8_t addr[16];
+};
+
+/** Create a socket */
+syscall NetSocket = 60;
+/**
+ * @param family Address family
+ * @param type Socket type
+ * @param protocol Protocol (0 = default)
+ * @return Socket file descriptor, or negative error code
+ */
+
+/** Bind a socket */
+syscall NetBind = 61;
+/**
+ * @param fd Socket descriptor
+ * @param addr Socket address
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Connect a socket */
+syscall NetConnect = 62;
+/**
+ * @param fd Socket descriptor
+ * @param addr Socket address
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Listen on a socket */
+syscall NetListen = 63;
+/**
+ * @param fd Socket descriptor
+ * @param backlog Maximum pending connections
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Accept a connection */
+syscall NetAccept = 64;
+/**
+ * @param fd Socket descriptor
+ * @return New socket descriptor, or negative error code
+ */
+
+/** Send data on a socket */
+syscall NetSend = 65;
+/**
+ * @param fd Socket descriptor
+ * @param buf Data buffer
+ * @param len Buffer length
+ * @return Number of bytes sent, or negative error code
+ */
+
+/** Receive data from a socket */
+syscall NetReceive = 66;
+/**
+ * @param fd Socket descriptor
+ * @param buf Buffer to receive into
+ * @param len Buffer length
+ * @return Number of bytes received, or negative error code
+ */
+
+/** Send data to a specific address */
+syscall NetSendTo = 67;
+/**
+ * @param fd Socket descriptor
+ * @param buf Data buffer
+ * @param len Buffer length
+ * @param addr Destination address
+ * @return Number of bytes sent, or negative error code
+ */
+
+/** Receive data from a specific address */
+syscall NetReceiveFrom = 68;
+/**
+ * @param fd Socket descriptor
+ * @param buf Buffer to receive into
+ * @param len Buffer length
+ * @param addr Source address (out)
+ * @return Number of bytes received, or negative error code
+ */
+
+/** Close a socket */
+syscall NetClose = 69;
+/**
+ * @param fd Socket descriptor
+ * @return 0 on success, negative error code on failure
+ */
+
+// ============================================================================
+// Security
+// ============================================================================
+
+/** Security level */
+enum SecurityLevel {
+    SEC_UNRESTRICTED = 0,
+    SEC_SYSTEM = 1,
+    SEC_HIGH = 2,
+    SEC_NORMAL = 3,
+    SEC_LOW = 4,
+    SEC_UNTRUSTED = 5,
+};
+
+/** Security context */
+struct SecurityContext {
+    pid_t pid;
+    uid_t uid;
+    gid_t gid;
+    SecurityLevel level;
+    uint64_t capabilities;
+    char labels[256];
+};
+
+/** Query a capability */
+syscall SecurityCapabilityQuery = 70;
+/**
+ * @param cap Capability ID
+ * @return 1 if granted, 0 if not, negative error on failure
+ */
+
+/** Request a capability */
+syscall SecurityCapabilityRequest = 71;
+/**
+ * @param cap Capability ID
+ * @return 1 if granted, 0 if denied, negative error on failure
+ */
+
+/** Emit an audit event */
+syscall SecurityAuditEmit = 72;
+/**
+ * @param message Audit message
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Get security context */
+syscall SecurityGetContext = 73;
+/**
+ * @param ctx Security context (out)
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Set security context */
+syscall SecuritySetContext = 74;
+/**
+ * @param ctx Security context
+ * @return 0 on success, negative error code on failure
+ */
+
+// ============================================================================
+// Time
+// ============================================================================
+
+/** Get current time */
+syscall TimeClockGet = 80;
+/**
+ * @param clock_id Clock ID (0=realtime, 1=monotonic)
+ * @return Time in nanoseconds, or negative error code
+ */
+
+/** Create a timer */
+syscall TimeTimerCreate = 81;
+/**
+ * @param clock_id Clock ID
+ * @return Timer ID, or negative error code
+ */
+
+/** Set a timer */
+syscall TimeTimerSet = 82;
+/**
+ * @param id Timer ID
+ * @param flags Timer flags
+ * @param interval Timer interval (0 = one-shot)
+ * @param value Initial expiration
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Delete a timer */
+syscall TimeTimerDelete = 83;
+/**
+ * @param id Timer ID
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Sleep for a duration */
+syscall TimeSleep = 84;
+/**
+ * @param sec Seconds to sleep
+ * @param nsec Nanoseconds to sleep
+ * @return 0 on success, negative error code on failure
+ */
+
+// ============================================================================
+// Process Control
+// ============================================================================
+
+/** Execute a program */
+syscall Exec = 90;
+/**
+ * @param path Path to executable
+ * @param argv Argument list
+ * @param envp Environment list
+ * @return Does not return on success, negative error code on failure
+ */
+
+/** Fork a process */
+syscall Fork = 91;
+/**
+ * @return Child PID in parent, 0 in child, negative error code on failure
+ */
+
+/** Clone a process */
+syscall Clone = 92;
+/**
+ * @param flags Clone flags
+ * @param stack Stack pointer
+ * @param ptid Parent TID (out)
+ * @param tls TLS pointer
+ * @param ctid Child TID (out)
+ * @return Child PID, or negative error code on failure
+ */
+
+/** Wait for a process */
+syscall WaitPid = 93;
+/**
+ * @param pid Process ID to wait for
+ * @param status Exit status (out)
+ * @param options Wait options
+ * @return PID of exited process, or negative error code
+ */
+
+/** Get parent PID */
+syscall GetPpid = 94;
+/**
+ * @return Parent PID
+ */
+
+/** Get user ID */
+syscall GetUid = 95;
+/**
+ * @return User ID
+ */
+
+/** Get group ID */
+syscall GetGid = 96;
+/**
+ * @return Group ID
+ */
+
+/** Set user ID */
+syscall SetUid = 97;
+/**
+ * @param uid New user ID
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Set group ID */
+syscall SetGid = 98;
+/**
+ * @param gid New group ID
+ * @return 0 on success, negative error code on failure
+ */
+
+// ============================================================================
+// Device
+// ============================================================================
+
+/** Open a device */
+syscall DeviceOpen = 100;
+/**
+ * @param path Device path
+ * @param flags Open flags
+ * @return Device file descriptor, or negative error code
+ */
+
+/** Close a device */
+syscall DeviceClose = 101;
+/**
+ * @param fd Device descriptor
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Read from a device */
+syscall DeviceRead = 102;
+/**
+ * @param fd Device descriptor
+ * @param buf Buffer to read into
+ * @param count Number of bytes to read
+ * @return Number of bytes read, or negative error code
+ */
+
+/** Write to a device */
+syscall DeviceWrite = 103;
+/**
+ * @param fd Device descriptor
+ * @param buf Buffer to write from
+ * @param count Number of bytes to write
+ * @return Number of bytes written, or negative error code
+ */
+
+/** Device I/O control */
+syscall DeviceIoctl = 104;
+/**
+ * @param fd Device descriptor
+ * @param request IOCTL request
+ * @param arg IOCTL argument
+ * @return 0 on success, negative error code on failure
+ */
+
+// ============================================================================
+// System
+// ============================================================================
+
+/** System information */
+struct SystemInfo {
+    char sysname[64];
+    char nodename[64];
+    char release[64];
+    char version[64];
+    char machine[64];
+    uint64_t uptime;
+    uint64_t total_memory;
+    uint64_t free_memory;
+    uint32_t total_processes;
+    uint32_t running_processes;
+};
+
+/** Get system information */
+syscall SystemInfo = 110;
+/**
+ * @param info SystemInfo structure (out)
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Reboot the system */
+syscall SystemReboot = 111;
+/**
+ * @return Does not return on success, negative error code on failure
+ */
+
+/** Shutdown the system */
+syscall SystemShutdown = 112;
+/**
+ * @return Does not return on success, negative error code on failure
+ */
+
+/** Get system uptime */
+syscall SystemUptime = 113;
+/**
+ * @return Uptime in seconds, or negative error code on failure
+ */
+
+// ============================================================================
+// Debug
+// ============================================================================
+
+/** Trace a process */
+syscall DebugTrace = 120;
+/**
+ * @param pid Process ID to trace
+ * @return 0 on success, negative error code on failure
+ */
+
+/** Debug breakpoint */
+syscall DebugBreak = 121;
+/**
+ * @return Does not return
+ */
+
+/** Print debug message */
+syscall DebugPrint = 122;
+/**
+ * @param message Debug message
+ * @return 0 on success, negative error code on failure
+ */

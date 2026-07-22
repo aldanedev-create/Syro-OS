@@ -1,0 +1,67 @@
+[package]
+name = "syro-syscall"
+version = "0.1.0"
+edition = "2024"
+authors = ["Syro OS Contributors"]
+description = "Syro OS system call interface for user-space applications"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/syro-os/syro-os"
+documentation = "https://docs.syro-os.org/syscall"
+readme = "README.md"
+keywords = ["syscall", "abi", "kernel", "syro", "user-space"]
+categories = ["os", "no-std", "embedded"]
+
+[package.metadata]
+cargo-xtask = { path = "../../tools/xtask" }
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[dependencies]
+# Core dependencies
+core = { version = "0.0", package = "core", optional = false }
+
+# ABI definitions
+syro-abi = { path = "../syro-abi", default-features = false, features = ["alloc"] }
+
+# No-std support
+bitflags = { version = "2.4", default-features = false, features = ["alloc"] }
+spin = { version = "0.9", default-features = false }
+
+# Optional: Standard library support
+std = { version = "0.0", package = "std", optional = true }
+
+[features]
+default = ["std"]
+std = ["dep:std", "syro-abi/std"]
+alloc = ["syro-abi/alloc"]
+
+[target.'cfg(target_os = "syro")'.dependencies]
+# Target-specific dependencies for Syro OS
+
+[target.'cfg(not(target_os = "syro"))'.dependencies]
+# Host-side dependencies for testing
+libc = { version = "0.2", optional = true }
+nix = { version = "0.28", optional = true }
+
+[dev-dependencies]
+# Development dependencies
+pretty_assertions = "1.4"
+
+[profile.release]
+opt-level = 3
+debug = false
+lto = true
+panic = 'abort'
+
+[profile.dev]
+opt-level = 0
+debug = true
+panic = 'unwind'
+
+[lints]
+rust = { unsafe_code = "warn", missing_docs = "warn" }
+
+[build-dependencies]
+# Build-time dependencies

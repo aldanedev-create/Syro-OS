@@ -1,0 +1,204 @@
+# ============================================================
+# Syro OS Essential Services Configuration
+# ============================================================
+# This file defines the essential system services that must
+# be running for the system to function properly.
+
+[general]
+name = "Essential Services"
+version = "1.0.0"
+description = "Core system services required for Syro OS"
+
+# ============================================================
+# Service Definitions
+# ============================================================
+
+[[services]]
+name = "init"
+path = "/system/init"
+type = "kernel"
+required = true
+startup_order = 0
+description = "System initialization and process management"
+dependencies = []
+restart_policy = "always"
+startup_timeout = 30
+shutdown_timeout = 10
+logging = "debug"
+
+[[services]]
+name = "logging"
+path = "/system/logging"
+type = "system"
+required = true
+startup_order = 1
+description = "System logging service"
+dependencies = ["init"]
+restart_policy = "always"
+startup_timeout = 10
+shutdown_timeout = 5
+logging = "info"
+
+[[services]]
+name = "storage"
+path = "/system/storage"
+type = "system"
+required = true
+startup_order = 2
+description = "Storage device management"
+dependencies = ["init", "logging"]
+restart_policy = "always"
+startup_timeout = 20
+shutdown_timeout = 10
+logging = "info"
+
+[[services]]
+name = "user-manager"
+path = "/system/user-manager"
+type = "system"
+required = true
+startup_order = 3
+description = "User account management"
+dependencies = ["init", "logging", "storage"]
+restart_policy = "always"
+startup_timeout = 10
+shutdown_timeout = 5
+logging = "info"
+
+[[services]]
+name = "permission"
+path = "/system/permission"
+type = "system"
+required = true
+startup_order = 4
+description = "Permission management"
+dependencies = ["init", "logging", "user-manager"]
+restart_policy = "always"
+startup_timeout = 10
+shutdown_timeout = 5
+logging = "info"
+
+[[services]]
+name = "network"
+path = "/system/network"
+type = "system"
+required = true
+startup_order = 5
+description = "Network management"
+dependencies = ["init", "logging", "permission"]
+restart_policy = "always"
+startup_timeout = 20
+shutdown_timeout = 10
+logging = "info"
+
+[[services]]
+name = "session"
+path = "/system/session"
+type = "system"
+required = true
+startup_order = 6
+description = "Session management"
+dependencies = ["init", "logging", "user-manager", "permission"]
+restart_policy = "always"
+startup_timeout = 15
+shutdown_timeout = 10
+logging = "info"
+
+[[services]]
+name = "login"
+path = "/system/login"
+type = "system"
+required = true
+startup_order = 7
+description = "Login service"
+dependencies = ["init", "logging", "user-manager", "permission", "session"]
+restart_policy = "always"
+startup_timeout = 10
+shutdown_timeout = 5
+logging = "info"
+
+# ============================================================
+# Service Groups
+# ============================================================
+
+[groups]
+core = ["init", "logging", "storage", "user-manager", "permission"]
+network = ["network"]
+session = ["session", "login"]
+
+# ============================================================
+# Service Health Checks
+# ============================================================
+
+[health_checks]
+interval = 30
+timeout = 5
+retries = 3
+
+[[health_checks.checks]]
+service = "init"
+check_type = "process"
+expected_state = "running"
+timeout = 10
+
+[[health_checks.checks]]
+service = "logging"
+check_type = "socket"
+path = "/run/logging.sock"
+timeout = 5
+
+[[health_checks.checks]]
+service = "network"
+check_type = "connection"
+address = "127.0.0.1"
+port = 53
+timeout = 10
+
+# ============================================================
+# Service Limits
+# ============================================================
+
+[limits]
+max_services = 64
+max_restarts = 5
+restart_interval = 60
+cpu_quota = 100
+memory_limit = "512MB"
+disk_limit = "10GB"
+
+# ============================================================
+# Service Security
+# ============================================================
+
+[security]
+run_as = "root"
+capabilities = ["create_process", "create_thread", "read_file", "write_file", "create_socket", "connect_socket"]
+allowed_paths = ["/system", "/etc", "/var", "/tmp"]
+denied_paths = ["/boot", "/kernel", "/dev"]
+
+# ============================================================
+# Monitoring
+# ============================================================
+
+[monitoring]
+enabled = true
+interval = 10
+metrics = ["cpu", "memory", "disk", "network"]
+
+[[monitoring.alerts]]
+name = "high_cpu"
+condition = "cpu > 80"
+severity = "warning"
+action = "log"
+
+[[monitoring.alerts]]
+name = "high_memory"
+condition = "memory > 90"
+severity = "warning"
+action = "log"
+
+[[monitoring.alerts]]
+name = "service_down"
+condition = "state == stopped"
+severity = "critical"
+action = "restart"

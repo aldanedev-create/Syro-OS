@@ -1,0 +1,82 @@
+[package]
+name = "syro-helix"
+version = "0.1.0"
+edition = "2024"
+authors = ["Syro OS Contributors"]
+description = "Native Helix editor port for Syro OS"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/syro-os/syro-os"
+readme = "README.md"
+keywords = ["editor", "helix", "text-editor", "syro", "native"]
+categories = ["os", "gui", "text-editing"]
+
+[package.metadata]
+cargo-xtask = { path = "../../tools/xtask" }
+
+[dependencies]
+# Core dependencies
+core = { version = "0.0", package = "core" }
+alloc = { version = "0.0", package = "alloc" }
+
+# ABI and syscall
+syro-abi = { path = "../../abi/syro-abi", default-features = false }
+syro-syscall = { path = "../../abi/syro-syscall", default-features = false }
+syro-std = { path = "../../runtime/libstd-port", default-features = false }
+
+# SDK dependencies
+syro-sdk = { path = "../../sdk/syro-sdk", default-features = false }
+syro-gui = { path = "../../sdk/syro-gui", default-features = false }
+syro-fs = { path = "../../sdk/syro-fs", default-features = false }
+syro-settings = { path = "../../sdk/syro-settings", default-features = false }
+syro-notify = { path = "../../sdk/syro-notify", default-features = false }
+
+# Helix core components (submodule)
+helix-core = { path = "../../third_party/helix/helix-core", default-features = false }
+helix-view = { path = "../../third_party/helix/helix-view", default-features = false }
+helix-lsp = { path = "../../third_party/helix/helix-lsp", default-features = false }
+helix-loader = { path = "../../third_party/helix/helix-loader", default-features = false }
+helix-dap = { path = "../../third_party/helix/helix-dap", default-features = false }
+
+# Rope data structure
+ropey = { version = "1.6", default-features = false }
+tree-sitter = { version = "0.20", default-features = false }
+tree-sitter-rust = { version = "0.20", default-features = false }
+tree-sitter-python = { version = "0.20", default-features = false }
+tree-sitter-javascript = { version = "0.20", default-features = false }
+tree-sitter-json = { version = "0.20", default-features = false }
+tree-sitter-toml = { version = "0.20", default-features = false }
+
+# Language Server Protocol
+lsp-types = { version = "0.94", default-features = false }
+lsp-server = { version = "0.7", default-features = false }
+
+# Serde for configuration
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0" }
+toml = { version = "0.8" }
+
+# Memory management
+linked_list_allocator = { version = "0.10", default-features = false }
+
+# Logging
+log = { version = "0.4", default-features = false }
+
+[features]
+default = ["alloc", "std"]
+alloc = ["dep:alloc"]
+std = ["syro-sdk/std", "syro-gui/std"]
+debug = ["log"]
+
+[profile.release]
+opt-level = 3
+debug = false
+lto = true
+panic = 'abort'
+
+[profile.dev]
+opt-level = 0
+debug = true
+panic = 'unwind'
+
+[lints]
+rust = { unsafe_code = "warn", missing_docs = "warn" }

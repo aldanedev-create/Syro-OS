@@ -1,0 +1,5 @@
+[toolchain]
+channel = "1.80.0"
+components = ["rustc", "cargo", "rustfmt", "clippy", "rust-src"]
+targets = ["x86_64-unknown-syro", "x86_64-unknown-uefi"]
+profile = "minimal"

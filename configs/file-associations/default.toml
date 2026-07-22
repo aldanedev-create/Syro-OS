@@ -1,0 +1,362 @@
+# ============================================================
+# Syro OS Default File Associations
+# ============================================================
+# This file defines the default file associations for the
+# Syro OS desktop environment.
+
+# ============================================================
+# Text Files
+# ============================================================
+
+[[associations]]
+mime_type = "text/plain"
+extension = "txt"
+application = "syro-editor"
+icon = "text-plain"
+description = "Plain text file"
+
+[[associations]]
+mime_type = "text/markdown"
+extension = "md"
+application = "syro-editor"
+icon = "text-markdown"
+description = "Markdown file"
+
+[[associations]]
+mime_type = "text/x-c"
+extension = "c"
+application = "syro-editor"
+icon = "text-x-c"
+description = "C source file"
+
+[[associations]]
+mime_type = "text/x-c++"
+extension = "cpp"
+application = "syro-editor"
+icon = "text-x-cpp"
+description = "C++ source file"
+
+[[associations]]
+mime_type = "text/x-rust"
+extension = "rs"
+application = "syro-editor"
+icon = "text-x-rust"
+description = "Rust source file"
+
+[[associations]]
+mime_type = "text/x-python"
+extension = "py"
+application = "syro-editor"
+icon = "text-x-python"
+description = "Python source file"
+
+[[associations]]
+mime_type = "text/x-shellscript"
+extension = "sh"
+application = "syro-editor"
+icon = "text-x-shellscript"
+description = "Shell script"
+
+[[associations]]
+mime_type = "text/html"
+extension = "html"
+application = "syro-browser"
+icon = "text-html"
+description = "HTML file"
+
+[[associations]]
+mime_type = "text/xml"
+extension = "xml"
+application = "syro-editor"
+icon = "text-xml"
+description = "XML file"
+
+[[associations]]
+mime_type = "text/css"
+extension = "css"
+application = "syro-editor"
+icon = "text-css"
+description = "CSS file"
+
+[[associations]]
+mime_type = "text/javascript"
+extension = "js"
+application = "syro-editor"
+icon = "text-javascript"
+description = "JavaScript file"
+
+[[associations]]
+mime_type = "application/json"
+extension = "json"
+application = "syro-editor"
+icon = "application-json"
+description = "JSON file"
+
+[[associations]]
+mime_type = "application/toml"
+extension = "toml"
+application = "syro-editor"
+icon = "application-toml"
+description = "TOML file"
+
+# ============================================================
+# Image Files
+# ============================================================
+
+[[associations]]
+mime_type = "image/png"
+extension = "png"
+application = "syro-image-viewer"
+icon = "image-png"
+description = "PNG image"
+
+[[associations]]
+mime_type = "image/jpeg"
+extension = "jpg"
+application = "syro-image-viewer"
+icon = "image-jpeg"
+description = "JPEG image"
+
+[[associations]]
+mime_type = "image/gif"
+extension = "gif"
+application = "syro-image-viewer"
+icon = "image-gif"
+description = "GIF image"
+
+[[associations]]
+mime_type = "image/bmp"
+extension = "bmp"
+application = "syro-image-viewer"
+icon = "image-bmp"
+description = "BMP image"
+
+[[associations]]
+mime_type = "image/svg+xml"
+extension = "svg"
+application = "syro-image-viewer"
+icon = "image-svg"
+description = "SVG image"
+
+[[associations]]
+mime_type = "image/webp"
+extension = "webp"
+application = "syro-image-viewer"
+icon = "image-webp"
+description = "WebP image"
+
+# ============================================================
+# Audio Files
+# ============================================================
+
+[[associations]]
+mime_type = "audio/mpeg"
+extension = "mp3"
+application = "syro-media-player"
+icon = "audio-mpeg"
+description = "MP3 audio"
+
+[[associations]]
+mime_type = "audio/ogg"
+extension = "ogg"
+application = "syro-media-player"
+icon = "audio-ogg"
+description = "Ogg audio"
+
+[[associations]]
+mime_type = "audio/flac"
+extension = "flac"
+application = "syro-media-player"
+icon = "audio-flac"
+description = "FLAC audio"
+
+[[associations]]
+mime_type = "audio/wav"
+extension = "wav"
+application = "syro-media-player"
+icon = "audio-wav"
+description = "WAV audio"
+
+[[associations]]
+mime_type = "audio/aac"
+extension = "aac"
+application = "syro-media-player"
+icon = "audio-aac"
+description = "AAC audio"
+
+# ============================================================
+# Video Files
+# ============================================================
+
+[[associations]]
+mime_type = "video/mp4"
+extension = "mp4"
+application = "syro-media-player"
+icon = "video-mp4"
+description = "MP4 video"
+
+[[associations]]
+mime_type = "video/x-matroska"
+extension = "mkv"
+application = "syro-media-player"
+icon = "video-mkv"
+description = "Matroska video"
+
+[[associations]]
+mime_type = "video/webm"
+extension = "webm"
+application = "syro-media-player"
+icon = "video-webm"
+description = "WebM video"
+
+[[associations]]
+mime_type = "video/quicktime"
+extension = "mov"
+application = "syro-media-player"
+icon = "video-mov"
+description = "QuickTime video"
+
+[[associations]]
+mime_type = "video/avi"
+extension = "avi"
+application = "syro-media-player"
+icon = "video-avi"
+description = "AVI video"
+
+# ============================================================
+# Document Files
+# ============================================================
+
+[[associations]]
+mime_type = "application/pdf"
+extension = "pdf"
+application = "syro-pdf-viewer"
+icon = "application-pdf"
+description = "PDF document"
+
+[[associations]]
+mime_type = "application/msword"
+extension = "doc"
+application = "syro-document-viewer"
+icon = "application-msword"
+description = "Word document"
+
+[[associations]]
+mime_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+extension = "docx"
+application = "syro-document-viewer"
+icon = "application-docx"
+description = "Word document"
+
+[[associations]]
+mime_type = "application/vnd.ms-excel"
+extension = "xls"
+application = "syro-document-viewer"
+icon = "application-excel"
+description = "Excel spreadsheet"
+
+[[associations]]
+mime_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+extension = "xlsx"
+application = "syro-document-viewer"
+icon = "application-xlsx"
+description = "Excel spreadsheet"
+
+[[associations]]
+mime_type = "application/vnd.ms-powerpoint"
+extension = "ppt"
+application = "syro-document-viewer"
+icon = "application-powerpoint"
+description = "PowerPoint presentation"
+
+[[associations]]
+mime_type = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+extension = "pptx"
+application = "syro-document-viewer"
+icon = "application-pptx"
+description = "PowerPoint presentation"
+
+# ============================================================
+# Archive Files
+# ============================================================
+
+[[associations]]
+mime_type = "application/zip"
+extension = "zip"
+application = "syro-archive-manager"
+icon = "application-zip"
+description = "ZIP archive"
+
+[[associations]]
+mime_type = "application/x-tar"
+extension = "tar"
+application = "syro-archive-manager"
+icon = "application-tar"
+description = "TAR archive"
+
+[[associations]]
+mime_type = "application/gzip"
+extension = "gz"
+application = "syro-archive-manager"
+icon = "application-gzip"
+description = "GZIP archive"
+
+[[associations]]
+mime_type = "application/x-bzip2"
+extension = "bz2"
+application = "syro-archive-manager"
+icon = "application-bzip2"
+description = "BZIP2 archive"
+
+[[associations]]
+mime_type = "application/x-xz"
+extension = "xz"
+application = "syro-archive-manager"
+icon = "application-xz"
+description = "XZ archive"
+
+[[associations]]
+mime_type = "application/x-7z-compressed"
+extension = "7z"
+application = "syro-archive-manager"
+icon = "application-7z"
+description = "7-Zip archive"
+
+# ============================================================
+# System Files
+# ============================================================
+
+[[associations]]
+mime_type = "application/syro-package"
+extension = "syropkg"
+application = "syro-package-installer"
+icon = "application-syro-package"
+description = "Syro OS package"
+
+[[associations]]
+mime_type = "application/syro-settings"
+extension = "syros"
+application = "syro-settings"
+icon = "application-syro-settings"
+description = "Syro OS settings"
+
+[[associations]]
+mime_type = "application/syro-theme"
+extension = "syrot"
+application = "syro-settings"
+icon = "application-syro-theme"
+description = "Syro OS theme"
+
+# ============================================================
+# Fallback Associations
+# ============================================================
+
+[fallback]
+application = "syro-file-manager"
+icon = "application-octet-stream"
+description = "Unknown file type"
+
+[fallback.actions]
+open = "syro-file-manager %f"
+view = "syro-file-manager --view %f"
+edit = "syro-editor %f"

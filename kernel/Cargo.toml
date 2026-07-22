@@ -1,0 +1,108 @@
+[package]
+name = "syro-kernel"
+version = "0.1.0"
+edition = "2024"
+authors = ["Syro OS Contributors"]
+description = "Syro OS kernel - the core of the operating system"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/syro-os/syro-os"
+documentation = "https://docs.syro-os.org/kernel"
+readme = "README.md"
+keywords = ["kernel", "os", "operating-system", "rust", "no-std"]
+categories = ["no-std", "os", "embedded"]
+
+[package.metadata]
+cargo-xtask = { path = "../tools/xtask" }
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[dependencies]
+# Core dependencies
+core = { version = "0.0", package = "core", optional = false }
+alloc = { version = "0.0", package = "alloc", optional = true }
+
+# Architecture support
+x86_64 = { version = "0.14", default-features = false, features = ["inline_asm"] }
+uart_16550 = { version = "0.2", default-features = false }
+volatile = { version = "0.4", default-features = false }
+bitflags = { version = "2.4", default-features = false }
+spin = { version = "0.9", default-features = false }
+once_cell = { version = "1.19", default-features = false }
+linked_list_allocator = { version = "0.10", default-features = false }
+
+# Boot protocol
+syro-boot-protocol = { path = "../boot/protocol", default-features = false, features = ["alloc"] }
+
+# Memory management
+hashbrown = { version = "0.14", default-features = false }
+
+# Logging
+log = { version = "0.4", default-features = false }
+
+# Serialization (optional, for debugging)
+serde = { version = "1.0", default-features = false, features = ["derive"], optional = true }
+
+# Features
+[features]
+default = ["alloc", "serial"]
+alloc = ["dep:alloc", "linked_list_allocator"]
+serial = ["uart_16550"]
+debug = ["log", "serde"]
+smp = []
+acpi = []
+pci = []
+usb = []
+networking = []
+graphics = []
+multitasking = []
+
+# Development profile
+dev = ["alloc", "serial", "debug"]
+
+# Release profile
+release = ["alloc", "serial", "multitasking", "acpi", "pci", "networking"]
+
+# Profile settings
+[profile.dev]
+opt-level = 1
+debug = true
+debug-assertions = true
+overflow-checks = true
+lto = false
+panic = 'abort'
+incremental = true
+codegen-units = 256
+
+[profile.release]
+opt-level = 3
+debug = false
+debug-assertions = false
+overflow-checks = false
+lto = true
+panic = 'abort'
+incremental = false
+codegen-units = 1
+strip = true
+
+[profile.kernel-dev]
+inherits = "dev"
+opt-level = 1
+panic = 'abort'
+lto = false
+codegen-units = 16
+debug-assertions = true
+
+[profile.kernel-release]
+inherits = "release"
+opt-level = 3
+panic = 'abort'
+lto = true
+strip = true
+
+[lints]
+rust = { unsafe_code = "warn", missing_docs = "warn" }
+
+[build-dependencies]
+# Build script dependencies

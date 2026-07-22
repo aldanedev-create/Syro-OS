@@ -1,0 +1,551 @@
+/**
+ * Syro OS System Services Interface Definition
+ * 
+ * This file defines the interfaces for system services that run in
+ * user-space and provide core system functionality.
+ * 
+ * Version: 1.0.0
+ * Last Updated: 2026-07-20
+ */
+
+// ============================================================================
+// Service Registry
+// ============================================================================
+
+/** Service interface for all system services */
+interface Service {
+    /** Get the service name */
+    string name();
+    
+    /** Get the service version */
+    string version();
+    
+    /** Initialize the service */
+    int32 init();
+    
+    /** Shutdown the service */
+    int32 shutdown();
+    
+    /** Get service status */
+    ServiceStatus status();
+    
+    /** Health check */
+    bool health_check();
+}
+
+/** Service status */
+enum ServiceStatus {
+    SERVICE_STOPPED = 0,
+    SERVICE_STARTING = 1,
+    SERVICE_RUNNING = 2,
+    SERVICE_STOPPING = 3,
+    SERVICE_FAILED = 4,
+};
+
+// ============================================================================
+// Init Service (PID 1)
+// ============================================================================
+
+/** Init service - manages system startup and process lifecycle */
+interface InitService : Service {
+    /** Start a service */
+    int32 start_service(string name);
+    
+    /** Stop a service */
+    int32 stop_service(string name);
+    
+    /** Restart a service */
+    int32 restart_service(string name);
+    
+    /** Get service list */
+    ServiceInfo[] list_services();
+    
+    /** Get service dependencies */
+    string[] get_dependencies(string name);
+    
+    /** System reboot */
+    int32 reboot();
+    
+    /** System shutdown */
+    int32 shutdown();
+}
+
+/** Service information */
+struct ServiceInfo {
+    string name;
+    string version;
+    ServiceStatus status;
+    uint64_t pid;
+    uint64_t memory_usage;
+    uint64_t cpu_time;
+};
+
+// ============================================================================
+// Login Service
+// ============================================================================
+
+/** Login service - manages user authentication and sessions */
+interface LoginService : Service {
+    /** Authenticate a user */
+    AuthResult authenticate(string username, string password);
+    
+    /** Create a session */
+    Session create_session(uid_t uid, string display);
+    
+    /** Destroy a session */
+    int32 destroy_session(uint64_t session_id);
+    
+    /** List active sessions */
+    Session[] list_sessions();
+    
+    /** Get current user */
+    User get_current_user();
+    
+    /** Lock the session */
+    int32 lock_session(uint64_t session_id);
+    
+    /** Unlock the session */
+    int32 unlock_session(uint64_t session_id, string password);
+}
+
+/** Authentication result */
+struct AuthResult {
+    bool success;
+    uid_t uid;
+    string error_message;
+};
+
+/** Session information */
+struct Session {
+    uint64_t id;
+    uid_t uid;
+    string username;
+    string display;
+    uint64_t start_time;
+    bool active;
+};
+
+/** User information */
+struct User {
+    uid_t uid;
+    gid_t gid;
+    string username;
+    string home_dir;
+    string shell;
+};
+
+// ============================================================================
+// Session Service
+// ============================================================================
+
+/** Session service - manages user sessions and desktop environment */
+interface SessionService : Service {
+    /** Start a desktop session */
+    int32 start_desktop(uint64_t session_id);
+    
+    /** Stop a desktop session */
+    int32 stop_desktop(uint64_t session_id);
+    
+    /** Launch an application */
+    ProcessInfo launch_application(string app_id, string[] args);
+    
+    /** List running applications */
+    ProcessInfo[] list_applications();
+    
+    /** Get session environment */
+    Environment get_environment();
+    
+    /** Set session environment */
+    int32 set_environment(Environment env);
+}
+
+/** Environment variables */
+struct Environment {
+    string display;
+    string desktop;
+    string lang;
+    string path;
+    string home;
+    string[] custom;
+};
+
+// ============================================================================
+// Package Service
+// ============================================================================
+
+/** Package service - manages application packages */
+interface PackageService : Service {
+    /** Install a package */
+    int32 install_package(string package_path);
+    
+    /** Uninstall a package */
+    int32 uninstall_package(string package_id);
+    
+    /** Update a package */
+    int32 update_package(string package_id);
+    
+    /** Update all packages */
+    int32 update_all();
+    
+    /** List installed packages */
+    PackageInfo[] list_packages();
+    
+    /** Get package information */
+    PackageInfo get_package_info(string package_id);
+    
+    /** Verify package integrity */
+    bool verify_package(string package_id);
+    
+    /** Search for packages */
+    PackageInfo[] search_packages(string query);
+}
+
+/** Package information */
+struct PackageInfo {
+    string id;
+    string name;
+    string version;
+    string description;
+    string author;
+    string license;
+    bool installed;
+    uint64_t size;
+    string[] dependencies;
+    string[] permissions;
+};
+
+// ============================================================================
+// Permission Service
+// ============================================================================
+
+/** Permission service - manages permissions and capability requests */
+interface PermissionService : Service {
+    /** Check permission */
+    bool check_permission(pid_t pid, string permission);
+    
+    /** Request permission */
+    PermissionResult request_permission(pid_t pid, string permission, string reason);
+    
+    /** Grant permission */
+    int32 grant_permission(pid_t pid, string permission);
+    
+    /** Revoke permission */
+    int32 revoke_permission(pid_t pid, string permission);
+    
+    /** List permissions for a process */
+    string[] list_permissions(pid_t pid);
+    
+    /** List pending requests */
+    PermissionRequest[] list_pending_requests();
+    
+    /** Approve a request */
+    int32 approve_request(uint64_t request_id);
+    
+    /** Deny a request */
+    int32 deny_request(uint64_t request_id, string reason);
+}
+
+/** Permission result */
+struct PermissionResult {
+    bool granted;
+    string reason;
+    uint64_t request_id;
+};
+
+/** Permission request */
+struct PermissionRequest {
+    uint64_t id;
+    pid_t pid;
+    string permission;
+    string reason;
+    uint64_t timestamp;
+    string status;
+};
+
+// ============================================================================
+// Network Service
+// ============================================================================
+
+/** Network service - manages network interfaces and connectivity */
+interface NetworkService : Service {
+    /** Get network interfaces */
+    NetworkInterface[] list_interfaces();
+    
+    /** Get interface status */
+    InterfaceStatus get_interface_status(string name);
+    
+    /** Bring interface up */
+    int32 interface_up(string name);
+    
+    /** Bring interface down */
+    int32 interface_down(string name);
+    
+    /** Configure IP address */
+    int32 set_ip_address(string name, string ip, string netmask);
+    
+    /** Configure DNS */
+    int32 set_dns(string[] dns_servers);
+    
+    /** Get current DNS servers */
+    string[] get_dns();
+    
+    /** Get routing table */
+    Route[] get_routes();
+    
+    /** Add route */
+    int32 add_route(Route route);
+    
+    /** Remove route */
+    int32 remove_route(Route route);
+}
+
+/** Network interface */
+struct NetworkInterface {
+    string name;
+    string mac_address;
+    bool up;
+    bool loopback;
+    uint64_t speed;
+};
+
+/** Interface status */
+struct InterfaceStatus {
+    bool up;
+    string ip_address;
+    string netmask;
+    string broadcast;
+    uint64_t rx_bytes;
+    uint64_t tx_bytes;
+    uint64_t rx_packets;
+    uint64_t tx_packets;
+};
+
+/** Route */
+struct Route {
+    string destination;
+    string gateway;
+    string netmask;
+    string interface;
+    uint32_t metric;
+};
+
+// ============================================================================
+// Notification Service
+// ============================================================================
+
+/** Notification service - manages system notifications */
+interface NotificationService : Service {
+    /** Send a notification */
+    uint64_t send_notification(Notification notif);
+    
+    /** Dismiss a notification */
+    int32 dismiss_notification(uint64_t id);
+    
+    /** Dismiss all notifications */
+    int32 dismiss_all();
+    
+    /** Get notification history */
+    Notification[] get_history(uint32_t count);
+    
+    /** Get pending notifications */
+    Notification[] get_pending();
+    
+    /** Register notification handler */
+    int32 register_handler(NotificationHandler handler);
+    
+    /** Unregister notification handler */
+    int32 unregister_handler(uint64_t handler_id);
+}
+
+/** Notification */
+struct Notification {
+    uint64_t id;
+    string app_id;
+    string title;
+    string message;
+    string icon;
+    uint64_t timestamp;
+    NotificationPriority priority;
+    string[] actions;
+    bool persistent;
+}
+
+/** Notification priority */
+enum NotificationPriority {
+    PRIORITY_LOW = 0,
+    PRIORITY_NORMAL = 1,
+    PRIORITY_HIGH = 2,
+    PRIORITY_CRITICAL = 3,
+};
+
+/** Notification handler */
+interface NotificationHandler {
+    void on_notification(Notification notif);
+    void on_notification_dismissed(uint64_t id);
+    void on_notification_action(uint64_t id, string action);
+};
+
+// ============================================================================
+// Update Service
+// ============================================================================
+
+/** Update service - manages system updates */
+interface UpdateService : Service {
+    /** Check for updates */
+    UpdateInfo check_for_updates();
+    
+    /** Download updates */
+    int32 download_updates();
+    
+    /** Install updates */
+    int32 install_updates();
+    
+    /** Get update status */
+    UpdateStatus get_update_status();
+    
+    /** Get update history */
+    UpdateInfo[] get_update_history();
+    
+    /** Rollback to previous version */
+    int32 rollback();
+    
+    /** Get current version */
+    string get_version();
+}
+
+/** Update information */
+struct UpdateInfo {
+    string version;
+    string release_date;
+    string size;
+    string description;
+    string[] packages;
+    bool available;
+    bool downloaded;
+    bool installed;
+};
+
+/** Update status */
+struct UpdateStatus {
+    bool checking;
+    bool downloading;
+    bool installing;
+    uint32_t progress;
+    string current_operation;
+    string error_message;
+};
+
+// ============================================================================
+// Audio Service
+// ============================================================================
+
+/** Audio service - manages audio output and input */
+interface AudioService : Service {
+    /** Get audio devices */
+    AudioDevice[] list_devices();
+    
+    /** Get default output device */
+    AudioDevice get_default_output();
+    
+    /** Get default input device */
+    AudioDevice get_default_input();
+    
+    /** Set output volume */
+    int32 set_volume(uint32_t volume);
+    
+    /** Get output volume */
+    uint32_t get_volume();
+    
+    /** Mute audio */
+    int32 mute();
+    
+    /** Unmute audio */
+    int32 unmute();
+    
+    /** Check if muted */
+    bool is_muted();
+    
+    /** Play a sound */
+    int32 play_sound(string name);
+    
+    /** Register audio sink */
+    int32 register_sink(AudioSink sink);
+}
+
+/** Audio device */
+struct AudioDevice {
+    string id;
+    string name;
+    string description;
+    bool output;
+    bool input;
+    bool default;
+    string sample_rate;
+};
+
+/** Audio sink interface */
+interface AudioSink {
+    void on_audio_data(uint8_t[] data);
+    void on_audio_error(string error);
+};
+
+// ============================================================================
+// Storage Service
+// ============================================================================
+
+/** Storage service - manages storage devices and mounts */
+interface StorageService : Service {
+    /** List storage devices */
+    StorageDevice[] list_devices();
+    
+    /** Get device information */
+    StorageDevice get_device_info(string path);
+    
+    /** Mount a device */
+    int32 mount(string device, string mount_point, string fs_type);
+    
+    /** Unmount a device */
+    int32 unmount(string mount_point);
+    
+    /** Get mount points */
+    MountPoint[] get_mounts();
+    
+    /** Get disk usage */
+    DiskUsage get_disk_usage(string path);
+    
+    /** Check filesystem */
+    int32 check_filesystem(string device);
+    
+    /** Repair filesystem */
+    int32 repair_filesystem(string device);
+}
+
+/** Storage device */
+struct StorageDevice {
+    string path;
+    string model;
+    string serial;
+    uint64_t size;
+    string partition_table;
+    bool removable;
+    bool read_only;
+};
+
+/** Mount point */
+struct MountPoint {
+    string device;
+    string mount_point;
+    string fs_type;
+    string options;
+    uint64_t size;
+    uint64_t used;
+    uint64_t free;
+};
+
+/** Disk usage */
+struct DiskUsage {
+    uint64_t total;
+    uint64_t used;
+    uint64_t free;
+    uint32_t used_percent;
+};
