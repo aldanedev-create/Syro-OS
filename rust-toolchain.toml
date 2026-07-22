@@ -1,27 +1,6 @@
 [toolchain]
-# Syro OS Rust toolchain specification
-channel = "1.80.0"
-components = ["rustc", "cargo", "rustfmt", "clippy", "rust-src", "llvm-tools-preview"]
-targets = [
-    "x86_64-unknown-none",
-    "x86_64-unknown-uefi",
-    "x86_64-unknown-linux-gnu",
-]
+# The kernel targets Rust's freestanding environment and therefore needs
+# build-std support, which is currently nightly-only.
+channel = "nightly-2026-07-21"
+components = ["rustfmt", "clippy", "rust-src", "llvm-tools-preview"]
 profile = "minimal"
-
-[target]
-# Custom target specifications
-x86_64-unknown-syro = { path = "targets/x86_64-unknown-syro.json" }
-x86_64-unknown-syro-kernel = { path = "targets/x86_64-unknown-syro-kernel.json" }
-
-[build]
-# Build configuration
-rustflags = [
-    # Global rustflags for all builds
-    "-C", "target-cpu=generic",
-]
-
-[unstable]
-# Unstable features required for kernel development
-build-std = ["core", "alloc"]
-build-std-features = ["compiler-builtins-mem"]

@@ -318,12 +318,7 @@ mod tests {
 
     #[test]
     fn test_handle_entry() {
-        let entry = HandleEntry::new(
-            42,
-            HandleType::File,
-            HandlePermissions::READ,
-            1,
-        );
+        let entry = HandleEntry::new(42, HandleType::File, HandlePermissions::READ, 1);
 
         assert_eq!(entry.handle, 42);
         assert_eq!(entry.handle_type(), HandleType::File);

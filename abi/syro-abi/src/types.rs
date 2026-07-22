@@ -186,15 +186,33 @@ impl FilePermissions {
     /// Get mode bits (Unix-style)
     pub fn mode(&self) -> u16 {
         let mut mode = 0;
-        if self.owner_read { mode |= 0o400; }
-        if self.owner_write { mode |= 0o200; }
-        if self.owner_execute { mode |= 0o100; }
-        if self.group_read { mode |= 0o040; }
-        if self.group_write { mode |= 0o020; }
-        if self.group_execute { mode |= 0o010; }
-        if self.others_read { mode |= 0o004; }
-        if self.others_write { mode |= 0o002; }
-        if self.others_execute { mode |= 0o001; }
+        if self.owner_read {
+            mode |= 0o400;
+        }
+        if self.owner_write {
+            mode |= 0o200;
+        }
+        if self.owner_execute {
+            mode |= 0o100;
+        }
+        if self.group_read {
+            mode |= 0o040;
+        }
+        if self.group_write {
+            mode |= 0o020;
+        }
+        if self.group_execute {
+            mode |= 0o010;
+        }
+        if self.others_read {
+            mode |= 0o004;
+        }
+        if self.others_write {
+            mode |= 0o002;
+        }
+        if self.others_execute {
+            mode |= 0o001;
+        }
         mode
     }
 
@@ -227,12 +245,19 @@ impl OpenFlags {
         Self { bits: 0 }
     }
 
+    /// Return the ABI representation of these flags.
+    pub const fn bits(self) -> u32 {
+        self.bits
+    }
+
     /// Read-only
     pub const READ: Self = Self { bits: 1 << 0 };
     /// Write-only
     pub const WRITE: Self = Self { bits: 1 << 1 };
     /// Read-write
-    pub const READ_WRITE: Self = Self { bits: Self::READ.bits | Self::WRITE.bits };
+    pub const READ_WRITE: Self = Self {
+        bits: Self::READ.bits | Self::WRITE.bits,
+    };
     /// Create if not exists
     pub const CREATE: Self = Self { bits: 1 << 2 };
     /// Truncate existing file
@@ -279,6 +304,22 @@ impl OpenFlags {
     /// Check if truncate is enabled
     pub fn can_truncate(&self) -> bool {
         self.has(Self::TRUNCATE)
+    }
+}
+
+impl core::ops::BitOr for OpenFlags {
+    type Output = Self;
+
+    fn bitor(self, rhs: Self) -> Self::Output {
+        Self {
+            bits: self.bits | rhs.bits,
+        }
+    }
+}
+
+impl core::ops::BitOrAssign for OpenFlags {
+    fn bitor_assign(&mut self, rhs: Self) {
+        self.bits |= rhs.bits;
     }
 }
 

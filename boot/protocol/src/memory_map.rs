@@ -3,8 +3,8 @@
 //! This module defines the memory map structures and functions for
 //! managing physical memory information from the bootloader.
 
-use core::slice;
 use core::fmt;
+use core::slice;
 
 #[cfg(feature = "alloc")]
 use alloc::vec::Vec;
@@ -38,12 +38,12 @@ impl MemoryRegionType {
     pub fn is_usable(&self) -> bool {
         matches!(self, Self::Usable | Self::BootloaderReclaimable)
     }
-    
+
     /// Check if the region is reserved
     pub fn is_reserved(&self) -> bool {
         matches!(self, Self::Reserved | Self::BadMemory)
     }
-    
+
     /// Check if the region contains ACPI data
     pub fn is_acpi(&self) -> bool {
         matches!(self, Self::AcpiReclaimable | Self::AcpiNvs)
@@ -52,7 +52,7 @@ impl MemoryRegionType {
 
 impl TryFrom<u32> for MemoryRegionType {
     type Error = u32;
-    
+
     fn try_from(value: u32) -> Result<Self, Self::Error> {
         match value {
             1 => Ok(Self::Usable),
@@ -87,7 +87,7 @@ impl fmt::Display for MemoryRegionType {
 }
 
 /// A single memory region
-#[repr(C, packed)]
+#[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct MemoryRegion {
     /// Start address of the region
@@ -110,27 +110,27 @@ impl MemoryRegion {
             acpi_attributes: 0,
         }
     }
-    
+
     /// Get the region type
     pub fn region_type(&self) -> MemoryRegionType {
         MemoryRegionType::try_from(self.region_type).unwrap_or(MemoryRegionType::Reserved)
     }
-    
+
     /// Check if the region is usable
     pub fn is_usable(&self) -> bool {
         self.region_type().is_usable()
     }
-    
+
     /// Get the end address (exclusive)
     pub fn end(&self) -> u64 {
         self.base + self.length
     }
-    
+
     /// Check if this region overlaps with another
     pub fn overlaps(&self, other: &MemoryRegion) -> bool {
         self.base < other.end() && other.base < self.end()
     }
-    
+
     /// Check if the region contains an address
     pub fn contains(&self, address: u64) -> bool {
         self.base <= address && address < self.end()
@@ -156,14 +156,14 @@ impl MemoryMap {
     pub fn from_slice(regions: &[MemoryRegion]) -> Self {
         let mut total = 0;
         let mut usable = 0;
-        
+
         for region in regions {
             total += region.length;
             if region.is_usable() {
                 usable += region.length;
             }
         }
-        
+
         Self {
             entries: regions.len(),
             entries_ptr: regions.as_ptr(),
@@ -171,21 +171,16 @@ impl MemoryMap {
             usable_size: usable,
         }
     }
-    
+
     /// Get the regions as a slice
     pub fn regions(&self) -> Option<&[MemoryRegion]> {
         if self.entries == 0 || self.entries_ptr.is_null() {
             None
         } else {
-            unsafe {
-                Some(slice::from_raw_parts(
-                    self.entries_ptr,
-                    self.entries,
-                ))
-            }
+            unsafe { Some(slice::from_raw_parts(self.entries_ptr, self.entries)) }
         }
     }
-    
+
     /// Get an iterator over the memory regions
     pub fn iter(&self) -> MemoryMapIter<'_> {
         MemoryMapIter {
@@ -193,20 +188,17 @@ impl MemoryMap {
             index: 0,
         }
     }
-    
+
     /// Find a region containing an address
     pub fn find_region(&self, address: u64) -> Option<&MemoryRegion> {
         self.iter().find(|r| r.contains(address))
     }
-    
+
     /// Get the highest usable memory address
     pub fn max_address(&self) -> Option<u64> {
-        self.iter()
-            .filter(|r| r.is_usable())
-            .map(|r| r.end())
-            .max()
+        self.iter().filter(|r| r.is_usable()).map(|r| r.end()).max()
     }
-    
+
     /// Get the largest usable memory region
     pub fn largest_region(&self) -> Option<&MemoryRegion> {
         self.iter()
@@ -223,7 +215,7 @@ pub struct MemoryMapIter<'a> {
 
 impl<'a> Iterator for MemoryMapIter<'a> {
     type Item = &'a MemoryRegion;
-    
+
     fn next(&mut self) -> Option<Self::Item> {
         let regions = self.map.regions()?;
         if self.index < regions.len() {
@@ -252,11 +244,11 @@ impl MemoryMap {
             .filter(|r| r.is_usable())
             .map(|r| r.length)
             .sum();
-        
+
         // Note: This leaks memory but is only used during boot
         let ptr = regions.as_ptr();
         core::mem::forget(regions);
-        
+
         Self {
             entries: 0, // We don't know the length anymore
             entries_ptr: ptr,
@@ -281,41 +273,39 @@ impl MemoryMapBuilder {
             regions: Vec::new(),
         }
     }
-    
+
     /// Add a memory region
     pub fn add_region(&mut self, base: u64, length: u64, region_type: MemoryRegionType) {
         let region = MemoryRegion::new(base, length, region_type);
         self.regions.push(region);
     }
-    
+
     /// Add a usable memory region
     pub fn add_usable(&mut self, base: u64, length: u64) {
         self.add_region(base, length, MemoryRegionType::Usable);
     }
-    
+
     /// Add a reserved memory region
     pub fn add_reserved(&mut self, base: u64, length: u64) {
         self.add_region(base, length, MemoryRegionType::Reserved);
     }
-    
+
     /// Sort regions by base address
     pub fn sort(&mut self) {
         self.regions.sort_by_key(|r| r.base);
     }
-    
+
     /// Merge adjacent regions of the same type
     pub fn merge(&mut self) {
         if self.regions.is_empty() {
             return;
         }
-        
+
         let mut merged = Vec::new();
         let mut current = self.regions[0];
-        
+
         for region in self.regions.drain(1..) {
-            if region.region_type == current.region_type
-                && current.end() == region.base
-            {
+            if region.region_type == current.region_type && current.end() == region.base {
                 // Merge adjacent regions
                 current.length += region.length;
             } else {
@@ -324,26 +314,27 @@ impl MemoryMapBuilder {
             }
         }
         merged.push(current);
-        
+
         self.regions = merged;
     }
-    
+
     /// Build the memory map
     pub fn build(self) -> MemoryMap {
         MemoryMap::from_vec(self.regions)
     }
-    
+
     /// Get the number of regions
     pub fn len(&self) -> usize {
         self.regions.len()
     }
-    
+
     /// Check if the builder is empty
     pub fn is_empty(&self) -> bool {
         self.regions.is_empty()
     }
 }
 
+#[cfg(feature = "alloc")]
 impl Default for MemoryMapBuilder {
     fn default() -> Self {
         Self::new()
@@ -353,14 +344,14 @@ impl Default for MemoryMapBuilder {
 #[cfg(test)]
 mod tests {
     use super::*;
-    
+
     #[test]
     fn test_memory_region_type() {
         assert!(MemoryRegionType::Usable.is_usable());
         assert!(!MemoryRegionType::Reserved.is_usable());
         assert_eq!(MemoryRegionType::Reserved as u32, 2);
     }
-    
+
     #[test]
     fn test_memory_region() {
         let region = MemoryRegion::new(0x1000, 0x1000, MemoryRegionType::Usable);
@@ -369,7 +360,7 @@ mod tests {
         assert_eq!(region.end(), 0x2000);
         assert!(region.is_usable());
     }
-    
+
     #[cfg(feature = "alloc")]
     #[test]
     fn test_memory_map_builder() {
@@ -377,12 +368,12 @@ mod tests {
         builder.add_usable(0x1000, 0x1000);
         builder.add_reserved(0x2000, 0x1000);
         builder.add_usable(0x3000, 0x1000);
-        
+
         assert_eq!(builder.len(), 3);
-        
+
         builder.sort();
         builder.merge();
-        
+
         let map = builder.build();
         assert_eq!(map.total_size, 0x3000);
         assert_eq!(map.usable_size, 0x2000);

@@ -9,14 +9,15 @@
 //! - Managing QEMU virtual machines
 //! - Cross-compilation
 
+use std::env;
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, exit};
-use std::fs;
-use std::env;
 
+use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 use colored::*;
-use anyhow::{Result, Context, bail};
+use syro_assets::AssetManifest;
 
 /// Syro OS Build System
 #[derive(Parser)]
@@ -108,8 +109,8 @@ enum Commands {
         #[arg(short, long)]
         output: Option<PathBuf>,
 
-        /// Bootloader type (limine, uefi)
-        #[arg(short, long, default_value = "limine")]
+        /// Bootloader type (uefi)
+        #[arg(short, long, default_value = "uefi")]
         bootloader: String,
 
         /// Include debug symbols
@@ -210,39 +211,47 @@ fn main() -> Result<()> {
 
     // Run the command
     match cli.command {
-        Commands::Build { profile, arch, component, clean } => {
-            cmd_build(&profile, &arch, &component, clean)
-        }
-        Commands::Run { uefi, kvm, memory, cores, timeout, qemu_args } => {
-            cmd_run(uefi, kvm, memory, cores, timeout, qemu_args.as_deref())
-        }
-        Commands::Test { test_type, test, qemu } => {
-            cmd_test(&test_type, test.as_deref(), qemu)
-        }
-        Commands::Image { output, bootloader, debug, release } => {
-            cmd_image(output.as_deref(), &bootloader, debug, release)
-        }
-        Commands::Docs { open, target } => {
-            cmd_docs(open, target.as_deref())
-        }
-        Commands::Clean { all } => {
-            cmd_clean(all)
-        }
-        Commands::Release { version, channel, sign, output } => {
-            cmd_release(version.as_deref(), &channel, sign, output.as_deref())
-        }
-        Commands::Deps { update, audit, sbom } => {
-            cmd_deps(update, audit, sbom)
-        }
-        Commands::Fmt { check } => {
-            cmd_fmt(check)
-        }
-        Commands::Clippy { fix } => {
-            cmd_clippy(fix)
-        }
-        Commands::Info => {
-            cmd_info()
-        }
+        Commands::Build {
+            profile,
+            arch,
+            component,
+            clean,
+        } => cmd_build(&profile, &arch, &component, clean),
+        Commands::Run {
+            uefi,
+            kvm,
+            memory,
+            cores,
+            timeout,
+            qemu_args,
+        } => cmd_run(uefi, kvm, memory, cores, timeout, qemu_args.as_deref()),
+        Commands::Test {
+            test_type,
+            test,
+            qemu,
+        } => cmd_test(&test_type, test.as_deref(), qemu),
+        Commands::Image {
+            output,
+            bootloader,
+            debug,
+            release,
+        } => cmd_image(output.as_deref(), &bootloader, debug, release),
+        Commands::Docs { open, target } => cmd_docs(open, target.as_deref()),
+        Commands::Clean { all } => cmd_clean(all),
+        Commands::Release {
+            version,
+            channel,
+            sign,
+            output,
+        } => cmd_release(version.as_deref(), &channel, sign, output.as_deref()),
+        Commands::Deps {
+            update,
+            audit,
+            sbom,
+        } => cmd_deps(update, audit, sbom),
+        Commands::Fmt { check } => cmd_fmt(check),
+        Commands::Clippy { fix } => cmd_clippy(fix),
+        Commands::Info => cmd_info(),
     }
 }
 
@@ -262,20 +271,39 @@ fn cmd_build(profile: &str, arch: &str, component: &str, clean: bool) -> Result<
         cmd_clean(false)?;
     }
 
-    // Map profile to cargo profile
-    let cargo_profile = match profile {
-        "kernel-dev" => "--profile kernel-dev",
-        "kernel-release" => "--profile kernel-release",
-        "dev" => "",
-        "release" => "--release",
-        _ => "",
-    };
+    if arch != "x86_64" {
+        bail!("Only x86_64 UEFI boot is implemented; architecture '{}' has no target yet", arch);
+    }
 
-    let target = match arch {
-        "x86_64" => "x86_64-unknown-syro",
-        "x86_64-kernel" => "x86_64-unknown-syro-kernel",
-        _ => "x86_64-unknown-syro",
-    };
+    if component == "services" {
+        bail!("Userspace services are not yet linked into the boot image; build the UEFI milestone first");
+    }
+    if !matches!(component, "kernel" | "all") {
+        bail!("Unknown component: {}", component);
+    }
+
+    let mut uefi_args = vec![
+        "build",
+        "--package",
+        "syro-uefi-loader",
+        "--target",
+        "x86_64-unknown-uefi",
+    ];
+    if matches!(profile, "release" | "kernel-release") {
+        uefi_args.push("--release");
+    } else if !matches!(profile, "dev" | "kernel-dev") {
+        bail!("Unknown build profile: {}", profile);
+    }
+    println!("Building UEFI loader and linked kernel...");
+    run_cargo(&uefi_args)?;
+    return Ok(());
+
+    /*
+    // Kept below the milestone return as a compatibility reference for the
+    // old multi-component build graph. It is intentionally unreachable until
+    // those components have a real Syro target.
+    let cargo_profile = "";
+    let target = "x86_64-unknown-uefi";
 
     // Build components
     match component {
@@ -285,7 +313,15 @@ fn cmd_build(profile: &str, arch: &str, component: &str, clean: bool) -> Result<
         }
         "services" => {
             println!("{} Building services...", "⚙".yellow());
-            run_cargo(&["build", cargo_profile, "--workspace", "--exclude", "kernel", "--target", target])?;
+            run_cargo(&[
+                "build",
+                cargo_profile,
+                "--workspace",
+                "--exclude",
+                "kernel",
+                "--target",
+                target,
+            ])?;
         }
         "all" => {
             println!("{} Building all components...", "⚙".yellow());
@@ -297,11 +333,19 @@ fn cmd_build(profile: &str, arch: &str, component: &str, clean: bool) -> Result<
     }
 
     println!("{} Build completed successfully!", "✅".green());
+    */
     Ok(())
 }
 
 /// Run command
-fn cmd_run(uefi: bool, kvm: bool, memory: u32, cores: u32, timeout: u32, qemu_args: Option<&str>) -> Result<()> {
+fn cmd_run(
+    uefi: bool,
+    kvm: bool,
+    memory: u32,
+    cores: u32,
+    timeout: u32,
+    qemu_args: Option<&str>,
+) -> Result<()> {
     println!("{} Running Syro OS in QEMU", "▶️".green());
     println!("  UEFI: {}", uefi);
     println!("  KVM: {}", kvm);
@@ -318,7 +362,7 @@ fn cmd_run(uefi: bool, kvm: bool, memory: u32, cores: u32, timeout: u32, qemu_ar
     let image_path = "target/syro.img";
     if !Path::new(image_path).exists() {
         println!("{} Building disk image...", "📦".yellow());
-        cmd_image(Some(Path::new(image_path)), "limine", false, false)?;
+        cmd_image(Some(Path::new(image_path)), "uefi", false, false)?;
     }
 
     // Build QEMU command
@@ -326,7 +370,8 @@ fn cmd_run(uefi: bool, kvm: bool, memory: u32, cores: u32, timeout: u32, qemu_ar
 
     cmd.arg("-m").arg(memory.to_string());
     cmd.arg("-smp").arg(format!("cores={}", cores));
-    cmd.arg("-drive").arg(format!("format=raw,file={}", image_path));
+    cmd.arg("-drive")
+        .arg(format!("format=raw,file={}", image_path));
 
     if uefi {
         cmd.arg("-bios").arg("OVMF.fd");
@@ -381,7 +426,7 @@ fn cmd_test(test_type: &str, specific_test: Option<&str>, qemu: bool) -> Result<
         "qemu" => {
             // Run QEMU tests
             println!("{} Running QEMU tests...", "⚙".yellow());
-            // TODO: Implement QEMU test runner
+            bail!("QEMU test runner is not implemented; no QEMU result is available");
         }
         "all" => {
             run_cargo(&["test", "--workspace"])?;
@@ -402,28 +447,76 @@ fn cmd_image(output: Option<&Path>, bootloader: &str, debug: bool, release: bool
     println!("  Debug: {}", debug);
     println!("  Release: {}", release);
 
-    // Determine output path
+    if bootloader != "uefi" {
+        bail!("Only the UEFI boot path is implemented; '{}' has no image builder", bootloader);
+    }
+
     let output_path = output.unwrap_or(Path::new("target/syro.img"));
+    let manifest = AssetManifest::load("assets", "assets/assets.toml")
+        .context("Asset manifest validation failed")?;
+    for entry in manifest.entries() {
+        if entry.license.starts_with("unknown") {
+            println!("Warning: asset {} has unverified licensing", entry.id);
+        }
+    }
 
-    // Ensure target directory exists
-    let parent = output_path.parent().unwrap_or(Path::new("."));
-    fs::create_dir_all(parent)?;
+    let profile = if release { "release" } else { "dev" };
+    cmd_build(profile, "x86_64", "all", false)?;
 
-    // Build components
-    let profile = if release { "--release" } else { "" };
-    let target = "x86_64-unknown-syro-kernel";
+    let artifact_dir = if release { "release" } else { "debug" };
+    let loader = Path::new("target")
+        .join("x86_64-unknown-uefi")
+        .join(artifact_dir)
+        .join("BOOTX64.efi");
+    if !loader.is_file() {
+        bail!("UEFI build completed without producing {}", loader.display());
+    }
 
-    run_cargo(&["build", profile, "--target", target, "--package", "kernel"])?;
-    run_cargo(&["build", profile, "--target", "x86_64-unknown-syro", "--workspace", "--exclude", "kernel"])?;
+    let staging = Path::new("target").join("syro-esp");
+    if staging.exists() {
+        fs::remove_dir_all(&staging).context("Failed to clear generated EFI staging directory")?;
+    }
+    fs::create_dir_all(staging.join("EFI").join("BOOT"))?;
+    fs::create_dir_all(staging.join("system").join("share").join("syro-assets"))?;
+    fs::create_dir_all(staging.join("system").join("share").join("locale"))?;
+    fs::copy(&loader, staging.join("EFI").join("BOOT").join("BOOTX64.EFI"))?;
+    copy_tree(Path::new("assets"), &staging.join("system").join("share").join("syro-assets"))?;
+    let translations = Path::new("assets").join("translations");
+    copy_tree(&translations, &staging.join("system").join("share").join("locale"))?;
 
-    // TODO: Create actual disk image
-    // This would involve:
-    // 1. Creating a partition table
-    // 2. Copying bootloader files
-    // 3. Copying kernel and initrd
-    // 4. Copying services and applications
+    if let Some(parent) = output_path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    if output_path.exists() {
+        fs::remove_file(output_path)?;
+    }
+    let image = fs::File::create(output_path)?;
+    image.set_len(128 * 1024 * 1024)?;
 
-    println!("{} Disk image created: {}", "✅".green(), output_path.display());
+    let mkfs = Command::new("mkfs.fat")
+        .args(["-F", "32", output_path.to_str().context("Image path is not UTF-8")?])
+        .status()
+        .context("FAT image creation requires mkfs.fat (install dosfstools in WSL)")?;
+    if !mkfs.success() {
+        bail!("mkfs.fat could not format {}", output_path.display());
+    }
+
+    let source = format!("{}/*", staging.display());
+    let mcopy = Command::new("mcopy")
+        .args([
+            "-s",
+            "-i",
+            output_path.to_str().context("Image path is not UTF-8")?,
+            &source,
+            "::",
+        ])
+        .status()
+        .context("Copying EFI files requires mcopy (install mtools in WSL)")?;
+    if !mcopy.success() {
+        bail!("mcopy could not populate {}", output_path.display());
+    }
+
+    println!("UEFI image created at {}", output_path.display());
     Ok(())
 }
 
@@ -466,12 +559,7 @@ fn cmd_clean(all: bool) -> Result<()> {
         }
 
         // Remove generated files
-        let paths = [
-            "*.img",
-            "*.iso",
-            "*.bin",
-            "*.efi",
-        ];
+        let paths = ["*.img", "*.iso", "*.bin", "*.efi"];
 
         for pattern in &paths {
             for entry in glob::glob(pattern)? {
@@ -490,7 +578,12 @@ fn cmd_clean(all: bool) -> Result<()> {
 }
 
 /// Release command
-fn cmd_release(version: Option<&str>, channel: &str, sign: bool, output: Option<&Path>) -> Result<()> {
+fn cmd_release(
+    version: Option<&str>,
+    channel: &str,
+    sign: bool,
+    output: Option<&Path>,
+) -> Result<()> {
     println!("{} Creating release", "📦".blue());
     println!("  Channel: {}", channel);
     println!("  Sign: {}", sign);
@@ -499,7 +592,7 @@ fn cmd_release(version: Option<&str>, channel: &str, sign: bool, output: Option<
 
     // Build release artifacts
     cmd_build("release", "x86_64", "all", true)?;
-    cmd_image(output, "limine", false, true)?;
+    cmd_image(output, "uefi", false, true)?;
 
     // TODO: Create release artifacts
     // This would involve:
@@ -567,7 +660,15 @@ fn cmd_fmt(check: bool) -> Result<()> {
 fn cmd_clippy(fix: bool) -> Result<()> {
     println!("{} Running Clippy", "🔍".blue());
 
-    let mut args = vec!["clippy", "--workspace", "--all-targets", "--all-features", "--", "-D", "warnings"];
+    let mut args = vec![
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings",
+    ];
 
     if fix {
         args.insert(1, "--fix");
@@ -594,7 +695,11 @@ fn cmd_info() -> Result<()> {
     // System info
     let sys = sysinfo::System::new_all();
     println!("System:");
-    println!("  OS: {} {}", sys.name().unwrap_or("Unknown"), sys.kernel_version().unwrap_or(""));
+    println!(
+        "  OS: {} {}",
+        sys.name().unwrap_or("Unknown"),
+        sys.kernel_version().unwrap_or("")
+    );
     println!("  Hostname: {}", sys.host_name().unwrap_or("Unknown"));
     println!("  CPU: {}", sys.cpus().len());
     println!("  Memory: {} MB", sys.total_memory() / 1024 / 1024);
@@ -611,8 +716,7 @@ fn cmd_info() -> Result<()> {
 
     // Target info
     println!("Targets:");
-    println!("  x86_64-unknown-syro (user-space)");
-    println!("  x86_64-unknown-syro-kernel (kernel)");
+    println!("  x86_64-unknown-uefi (UEFI loader with linked kernel)");
     println!("  x86_64-unknown-uefi (bootloader)");
     println!();
 
@@ -637,8 +741,7 @@ fn cmd_info() -> Result<()> {
 
 /// Find the project root directory
 fn find_project_root() -> Result<PathBuf> {
-    let current = std::env::current_dir()
-        .context("Failed to get current directory")?;
+    let current = std::env::current_dir().context("Failed to get current directory")?;
 
     let mut path = current.as_path();
 
@@ -700,24 +803,44 @@ fn timestamp() -> String {
 /// Create a directory if it doesn't exist
 fn create_dir(path: &str) -> Result<()> {
     if !Path::new(path).exists() {
-        fs::create_dir_all(path)
-            .context(format!("Failed to create directory: {}", path))?;
+        fs::create_dir_all(path).context(format!("Failed to create directory: {}", path))?;
     }
     Ok(())
 }
 
 /// Copy a file
 fn copy_file(src: &str, dst: &str) -> Result<()> {
-    fs::copy(src, dst)
-        .context(format!("Failed to copy {} to {}", src, dst))?;
+    fs::copy(src, dst).context(format!("Failed to copy {} to {}", src, dst))?;
+    Ok(())
+}
+
+/// Copy a generated runtime-data tree into an image staging directory.
+fn copy_tree(source: &Path, destination: &Path) -> Result<()> {
+    if source.is_file() {
+        if let Some(parent) = destination.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::copy(source, destination).with_context(|| {
+            format!("Failed to copy {} to {}", source.display(), destination.display())
+        })?;
+        return Ok(());
+    }
+
+    fs::create_dir_all(destination)?;
+    for entry in fs::read_dir(source)
+        .with_context(|| format!("Failed to read asset tree {}", source.display()))?
+    {
+        let entry = entry?;
+        let child_destination = destination.join(entry.file_name());
+        copy_tree(&entry.path(), &child_destination)?;
+    }
     Ok(())
 }
 
 /// Remove a file if it exists
 fn remove_file(path: &str) -> Result<()> {
     if Path::new(path).exists() {
-        fs::remove_file(path)
-            .context(format!("Failed to remove file: {}", path))?;
+        fs::remove_file(path).context(format!("Failed to remove file: {}", path))?;
     }
     Ok(())
 }
@@ -725,30 +848,27 @@ fn remove_file(path: &str) -> Result<()> {
 /// Remove a directory if it exists
 fn remove_dir(path: &str) -> Result<()> {
     if Path::new(path).exists() {
-        fs::remove_dir_all(path)
-            .context(format!("Failed to remove directory: {}", path))?;
+        fs::remove_dir_all(path).context(format!("Failed to remove directory: {}", path))?;
     }
     Ok(())
 }
 
 /// Get the size of a file
 fn file_size(path: &str) -> Result<u64> {
-    let metadata = fs::metadata(path)
-        .context(format!("Failed to get file metadata: {}", path))?;
+    let metadata = fs::metadata(path).context(format!("Failed to get file metadata: {}", path))?;
     Ok(metadata.len())
 }
 
 /// Calculate SHA-256 hash of a file
 fn sha256_file(path: &str) -> Result<String> {
-    use sha2::{Sha256, Digest};
+    use sha2::{Digest, Sha256};
     use std::io::Read;
 
-    let mut file = fs::File::open(path)
-        .context(format!("Failed to open file: {}", path))?;
-    
+    let mut file = fs::File::open(path).context(format!("Failed to open file: {}", path))?;
+
     let mut hasher = Sha256::new();
     let mut buffer = [0; 8192];
-    
+
     loop {
         let bytes_read = file.read(&mut buffer)?;
         if bytes_read == 0 {
@@ -756,7 +876,7 @@ fn sha256_file(path: &str) -> Result<String> {
         }
         hasher.update(&buffer[..bytes_read]);
     }
-    
+
     Ok(hex::encode(hasher.finalize()))
 }
 
@@ -774,23 +894,23 @@ impl ColorExt for str {
     fn green(&self) -> String {
         self.green().to_string()
     }
-    
+
     fn red(&self) -> String {
         self.red().to_string()
     }
-    
+
     fn yellow(&self) -> String {
         self.yellow().to_string()
     }
-    
+
     fn blue(&self) -> String {
         self.blue().to_string()
     }
-    
+
     fn cyan(&self) -> String {
         self.cyan().to_string()
     }
-    
+
     fn bold(&self) -> String {
         self.bold().to_string()
     }

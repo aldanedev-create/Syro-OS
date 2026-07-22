@@ -1,0 +1,10 @@
+[package]
+name = "syro-locale"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Native, persistent locale selection for Syro OS"
+
+[lints]
+workspace = true

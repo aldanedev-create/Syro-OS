@@ -44,7 +44,7 @@
 
 #![no_std]
 #![deny(missing_docs)]
-#![deny(unsafe_code)]
+#![deny(unsafe_op_in_unsafe_fn)]
 #![allow(clippy::module_name_repetitions)]
 #![cfg_attr(feature = "serde", allow(unused_imports))]
 
@@ -52,23 +52,22 @@
 #[cfg(feature = "alloc")]
 extern crate alloc;
 
+#[cfg(test)]
+extern crate std;
+
 // Module exports
 pub mod error;
 pub mod handle;
 pub mod ipc;
-pub mod syscall;
 pub mod types;
 
 // Re-exports for convenience
 pub use error::{Errno, Result};
-pub use handle::{Handle, HandleType, HandlePermissions};
-pub use ipc::{Message, Channel, Port, Capability, IpcFlags, IpcPriority};
+pub use handle::{Handle, HandlePermissions, HandleType};
+pub use ipc::{Capability, Channel, IpcFlags, IpcPriority, Message, Port};
 pub use types::{
-    Pid, Tid, Uid, Gid,
-    ProcessState, ProcessPriority,
-    FileType, FilePermissions, OpenFlags,
-    SocketAddress, AddressFamily, SocketType,
-    SecurityLevel, SecurityContext,
+    AddressFamily, FilePermissions, FileType, Gid, OpenFlags, Pid, ProcessPriority, ProcessState,
+    SecurityContext, SecurityLevel, SocketAddress, SocketType, Tid, Uid,
 };
 
 /// ABI version information
@@ -93,7 +92,11 @@ impl AbiVersion {
 
     /// Create a new version
     pub const fn new(major: u32, minor: u32, patch: u32) -> Self {
-        Self { major, minor, patch }
+        Self {
+            major,
+            minor,
+            patch,
+        }
     }
 
     /// Get the ABI version as a string
@@ -162,7 +165,11 @@ impl AbiName {
 
     /// Get the ABI name as a string
     pub fn name_str(&self) -> &str {
-        let len = self.name.iter().position(|&b| b == 0).unwrap_or(ABI_NAME_MAX);
+        let len = self
+            .name
+            .iter()
+            .position(|&b| b == 0)
+            .unwrap_or(ABI_NAME_MAX);
         core::str::from_utf8(&self.name[..len]).unwrap_or("unknown")
     }
 }
@@ -241,117 +248,207 @@ pub mod syscall {
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub enum SyscallNumber {
         // Process management (0-9)
+        /// Create a process.
         ProcessSpawn = 0,
+        /// Terminate the current process.
         ProcessExit = 1,
+        /// Wait for a child process.
         ProcessWait = 2,
+        /// Request termination of a process.
         ProcessKill = 3,
+        /// Query process information.
         ProcessInfo = 4,
+        /// Yield the processor.
         ProcessYield = 5,
+        /// Sleep the current process.
         ProcessSleep = 6,
+        /// Query the current process identifier.
         ProcessGetPid = 7,
+        /// Query the current thread identifier.
         ProcessGetTid = 8,
+        /// Set a process scheduling priority.
         ProcessSetPriority = 9,
 
         // Thread management (10-19)
+        /// Create a thread.
         ThreadCreate = 10,
+        /// Terminate the current thread.
         ThreadExit = 11,
+        /// Wait for a thread to terminate.
         ThreadJoin = 12,
+        /// Yield the current thread's time slice.
         ThreadYield = 13,
+        /// Sleep the current thread.
         ThreadSleep = 14,
 
         // Memory management (20-29)
+        /// Map virtual memory.
         MemoryMap = 20,
+        /// Unmap virtual memory.
         MemoryUnmap = 21,
+        /// Change virtual-memory protection.
         MemoryProtect = 22,
+        /// Allocate anonymous memory.
         MemoryAlloc = 23,
+        /// Free anonymous memory.
         MemoryFree = 24,
+        /// Create a shared-memory object.
         MemorySharedCreate = 25,
+        /// Map a shared-memory object.
         MemorySharedMap = 26,
+        /// Unmap a shared-memory object.
         MemorySharedUnmap = 27,
 
         // File system (30-49)
+        /// Open a file or directory.
         FileOpen = 30,
+        /// Close a file handle.
         FileClose = 31,
+        /// Read from a file handle.
         FileRead = 32,
+        /// Write to a file handle.
         FileWrite = 33,
+        /// Change a file offset.
         FileSeek = 34,
+        /// Query file metadata.
         FileStat = 35,
+        /// Change a file length.
         FileTruncate = 36,
+        /// Synchronize file data.
         FileSync = 37,
+        /// Create a directory.
         FileMkdir = 38,
+        /// Remove an empty directory.
         FileRmdir = 39,
+        /// Remove a directory entry.
         FileUnlink = 40,
+        /// Rename a directory entry.
         FileRename = 41,
+        /// Read directory entries.
         FileReadDir = 42,
+        /// Change file permissions.
         FileChmod = 43,
+        /// Change file ownership.
         FileChown = 44,
+        /// Mount a filesystem.
         FileMount = 45,
+        /// Unmount a filesystem.
         FileUnmount = 46,
 
         // IPC (50-59)
+        /// Create an IPC channel.
         IpcChannelCreate = 50,
+        /// Destroy an IPC channel.
         IpcChannelDestroy = 51,
+        /// Send on an IPC channel.
         IpcChannelSend = 52,
+        /// Receive from an IPC channel.
         IpcChannelReceive = 53,
+        /// Create an IPC port.
         IpcPortCreate = 54,
+        /// Destroy an IPC port.
         IpcPortDestroy = 55,
+        /// Send to an IPC port.
         IpcPortSend = 56,
+        /// Receive from an IPC port.
         IpcPortReceive = 57,
+        /// Process pending IPC port messages.
         IpcPortProcess = 58,
 
         // Networking (60-69)
+        /// Create a network socket.
         NetSocket = 60,
+        /// Bind a socket address.
         NetBind = 61,
+        /// Connect a socket.
         NetConnect = 62,
+        /// Listen for socket connections.
         NetListen = 63,
+        /// Accept a socket connection.
         NetAccept = 64,
+        /// Send socket data.
         NetSend = 65,
+        /// Receive socket data.
         NetReceive = 66,
+        /// Send a datagram to an address.
         NetSendTo = 67,
+        /// Receive a datagram and its source address.
         NetReceiveFrom = 68,
+        /// Close a network socket.
         NetClose = 69,
 
         // Security (70-79)
+        /// Query a capability grant.
         SecurityCapabilityQuery = 70,
+        /// Request a capability grant.
         SecurityCapabilityRequest = 71,
+        /// Emit an audit event.
         SecurityAuditEmit = 72,
+        /// Query the current security context.
         SecurityGetContext = 73,
+        /// Set a security context.
         SecuritySetContext = 74,
 
         // Time (80-89)
+        /// Read a clock.
         TimeClockGet = 80,
+        /// Create a timer.
         TimeTimerCreate = 81,
+        /// Configure a timer.
         TimeTimerSet = 82,
+        /// Delete a timer.
         TimeTimerDelete = 83,
+        /// Sleep until a time deadline.
         TimeSleep = 84,
 
         // Process control (90-99)
+        /// Replace the current process image.
         Exec = 90,
+        /// Create a child process by copying the current process.
         Fork = 91,
+        /// Create a process or thread with explicit sharing flags.
         Clone = 92,
+        /// Wait for a process identifier.
         WaitPid = 93,
+        /// Query the parent process identifier.
         GetPpid = 94,
+        /// Query the user identifier.
         GetUid = 95,
+        /// Query the group identifier.
         GetGid = 96,
+        /// Set the user identifier.
         SetUid = 97,
+        /// Set the group identifier.
         SetGid = 98,
 
         // Device (100-109)
+        /// Open a device handle.
         DeviceOpen = 100,
+        /// Close a device handle.
         DeviceClose = 101,
+        /// Read from a device handle.
         DeviceRead = 102,
+        /// Write to a device handle.
         DeviceWrite = 103,
+        /// Issue a device-specific control operation.
         DeviceIoctl = 104,
 
         // System (110-119)
+        /// Query system information.
         SystemInfo = 110,
+        /// Reboot the system.
         SystemReboot = 111,
+        /// Shut down the system.
         SystemShutdown = 112,
+        /// Query system uptime.
         SystemUptime = 113,
 
         // Debug (120-129)
+        /// Emit a debug trace event.
         DebugTrace = 120,
+        /// Request a debugger break.
         DebugBreak = 121,
+        /// Print a debug message.
         DebugPrint = 122,
 
         /// Unknown syscall
@@ -638,6 +735,7 @@ pub mod syscall {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::syscall::{SyscallContext, SyscallNumber, SyscallResult};
 
     #[test]
     fn test_abi_version() {

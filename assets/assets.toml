@@ -1,0 +1,248 @@
+# Syro OS asset registry. Paths are deliberately relative to this directory.
+# `unknown; verification required` assets may be developed against but cannot be
+# redistributed in a release until their provenance is recorded.
+
+[icons.battery]
+id = "syro.icon.battery"
+path = "icons/battery-charge.png"
+license = "unknown; verification required"
+
+[icons.browser]
+id = "syro.icon.browser"
+path = "icons/browser.png"
+license = "unknown; verification required"
+
+[icons.computer]
+id = "syro.icon.computer"
+path = "icons/computer.png"
+license = "unknown; verification required"
+
+[icons.network]
+id = "syro.icon.network"
+path = "icons/distributedcloudblockchaintechnologynetworkconnection_95916.png"
+license = "unknown; verification required"
+
+[icons.file]
+id = "syro.icon.file"
+path = "icons/file.png"
+license = "unknown; verification required"
+
+[icons.folder]
+id = "syro.icon.folder"
+path = "icons/folder.png"
+license = "unknown; verification required"
+
+[icons.home]
+id = "syro.icon.home"
+path = "icons/home folder.jpg"
+license = "unknown; verification required"
+
+[icons.notification]
+id = "syro.icon.notification"
+path = "icons/iconfinder-bellnotificationsnoticenotifyalert-3993856_112639.png"
+license = "unknown; verification required"
+
+[icons.image]
+id = "syro.icon.image"
+path = "icons/image.png"
+license = "unknown; verification required"
+
+[icons.pdf]
+id = "syro.icon.pdf"
+path = "icons/pdf.png"
+license = "unknown; verification required"
+
+[icons.terminal]
+id = "syro.icon.terminal"
+path = "icons/terminal.png"
+license = "unknown; verification required"
+
+[icons.text]
+id = "syro.icon.text"
+path = "icons/text.png"
+license = "unknown; verification required"
+
+[icons.editor]
+id = "syro.icon.editor"
+path = "icons/text-editor.png"
+license = "unknown; verification required"
+
+[icons.text-format]
+id = "syro.icon.text-format"
+path = "icons/text-format.png"
+license = "unknown; verification required"
+
+[icons.trash]
+id = "syro.icon.trash"
+path = "icons/trash can.png"
+license = "unknown; verification required"
+
+[icons.volume]
+id = "syro.icon.volume"
+path = "icons/volumecontrol_120585.png"
+license = "unknown; verification required"
+
+[wallpapers.default]
+id = "syro.wallpaper.default"
+path = "wallpapers/sam-ferrara-dKJXkKCF2D8-unsplash.jpg"
+license = "unknown; verification required"
+
+[wallpapers.adam-birkett]
+id = "syro.wallpaper.adam-birkett"
+path = "wallpapers/adam-birkett-75EFpyXu3Wg-unsplash.jpg"
+license = "unknown; verification required"
+
+[wallpapers.andrew-pons]
+id = "syro.wallpaper.andrew-pons"
+path = "wallpapers/andrew-pons-lylCw4zcA7I-unsplash.jpg"
+license = "unknown; verification required"
+
+[wallpapers.daniel-olah-04]
+id = "syro.wallpaper.daniel-olah-04"
+path = "wallpapers/daniel-olah-04RhrsalOmU-unsplash.jpg"
+license = "unknown; verification required"
+
+[wallpapers.daniel-olah-hnkg]
+id = "syro.wallpaper.daniel-olah-hnkg"
+path = "wallpapers/daniel-olah-HNkgPFBShSw-unsplash.jpg"
+license = "unknown; verification required"
+
+[wallpapers.fabrice-villard]
+id = "syro.wallpaper.fabrice-villard"
+path = "wallpapers/fabrice-villard-Jrl_UQcZqOc-unsplash.jpg"
+license = "unknown; verification required"
+
+[wallpapers.ian-dooley]
+id = "syro.wallpaper.ian-dooley"
+path = "wallpapers/ian-dooley-hpTH5b6mo2s-unsplash.jpg"
+license = "unknown; verification required"
+
+[wallpapers.jake-blucker]
+id = "syro.wallpaper.jake-blucker"
+path = "wallpapers/jake-blucker-tMzCrBkM99Y-unsplash.jpg"
+license = "unknown; verification required"
+
+[wallpapers.james-donaldson]
+id = "syro.wallpaper.james-donaldson"
+path = "wallpapers/james-donaldson-toPRrcyAIUY-unsplash.jpg"
+license = "unknown; verification required"
+
+[wallpapers.joel-filipe]
+id = "syro.wallpaper.joel-filipe"
+path = "wallpapers/joel-filipe-QwoNAhbmLLo-unsplash.jpg"
+license = "unknown; verification required"
+
+[wallpapers.jordan-mcqueen]
+id = "syro.wallpaper.jordan-mcqueen"
+path = "wallpapers/jordan-mcqueen-u9tAl8WR3DI-unsplash.jpg"
+license = "unknown; verification required"
+
+[wallpapers.mado-el-khouly]
+id = "syro.wallpaper.mado-el-khouly"
+path = "wallpapers/mado-el-khouly-MA8YoAoKpfY-unsplash.jpg"
+license = "unknown; verification required"
+
+[wallpapers.samuele-errico]
+id = "syro.wallpaper.samuele-errico"
+path = "wallpapers/samuele-errico-piccarini-t4OxCpKie70-unsplash.jpg"
+license = "unknown; verification required"
+
+[wallpapers.samuele-errico-copy]
+id = "syro.wallpaper.samuele-errico-copy"
+path = "wallpapers/samuele-errico-piccarini-t4OxCpKie70-unsplash (1).jpg"
+license = "unknown; verification required"
+
+[wallpapers.shifaaz-shamoon]
+id = "syro.wallpaper.shifaaz-shamoon"
+path = "wallpapers/shifaaz-shamoon-oR0uERTVyD0-unsplash.jpg"
+license = "unknown; verification required"
+
+[wallpapers.will-turner]
+id = "syro.wallpaper.will-turner"
+path = "wallpapers/will-turner-KWzUuVg7U-0-unsplash.jpg"
+license = "unknown; verification required"
+
+[wallpapers.theme-preview-1]
+id = "syro.wallpaper.theme-preview-1"
+path = "themes/theme 1.jpg"
+license = "unknown; verification required"
+
+[wallpapers.theme-preview-2]
+id = "syro.wallpaper.theme-preview-2"
+path = "themes/theme 2.jpg"
+license = "unknown; verification required"
+
+[wallpapers.theme-preview-3]
+id = "syro.wallpaper.theme-preview-3"
+path = "themes/theme 3.jpg"
+license = "unknown; verification required"
+
+[wallpapers.theme-preview-4]
+id = "syro.wallpaper.theme-preview-4"
+path = "themes/theme 4.jpg"
+license = "unknown; verification required"
+
+[wallpapers.theme-preview-5]
+id = "syro.wallpaper.theme-preview-5"
+path = "themes/theme 5.jpg"
+license = "unknown; verification required"
+
+[wallpapers.theme-preview-6]
+id = "syro.wallpaper.theme-preview-6"
+path = "themes/theme 6.jpg"
+license = "unknown; verification required"
+
+[wallpapers.theme-preview-7]
+id = "syro.wallpaper.theme-preview-7"
+path = "themes/theme 7.jpg"
+license = "unknown; verification required"
+
+[themes.high-contrast]
+id = "syro.theme.high-contrast"
+path = "themes/high-contrast.toml"
+license = "project-owned; source mirrored from desktop/themes/default/theme.toml"
+
+[sounds.login]
+id = "syro.sound.login"
+path = "sounds/47313572-startup-sound-variation-1-315896.mp3"
+license = "unknown; verification required"
+
+[sounds.login-fast]
+id = "syro.sound.login-fast"
+path = "sounds/47313572-startup-sound-variation-fast-315898.mp3"
+license = "unknown; verification required"
+
+[sounds.notification]
+id = "syro.sound.notification"
+path = "sounds/47313572-ui-pop-sound-316482.mp3"
+license = "unknown; verification required"
+
+[sounds.ambient-bird]
+id = "syro.sound.ambient-bird"
+path = "sounds/11325622-bird-sounds-241394.mp3"
+license = "unknown; verification required"
+
+[sounds.ambient-fire]
+id = "syro.sound.ambient-fire"
+path = "sounds/dragon-studio-fire-crackling-sounds-427410.mp3"
+license = "unknown; verification required"
+
+[sounds.error-candidate]
+id = "syro.sound.error-candidate"
+path = "sounds/eritnhut1992-funny-sounds-363152.mp3"
+license = "unknown; verification required"
+
+[sounds.ambient-water]
+id = "syro.sound.ambient-water"
+path = "sounds/freesound_community-agua1wav-85673.mp3"
+license = "unknown; verification required"
+
+[sounds.system-info]
+id = "syro.sound.system-info"
+path = "sounds/lubecin123-info-computer-sound-299367.mp3"
+license = "unknown; verification required"
+
+[sounds.ambient-river]
+id = "syro.sound.ambient-river"
+path = "sounds/nils_vega-river-sounds-547976.mp3"
+license = "unknown; verification required"

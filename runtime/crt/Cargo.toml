@@ -19,10 +19,6 @@ all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
-# Core dependencies
-core = { version = "0.0", package = "core", optional = false }
-alloc = { version = "0.0", package = "alloc", optional = true }
-
 # ABI definitions
 syro-abi = { path = "../../abi/syro-abi", default-features = false }
 syro-syscall = { path = "../../abi/syro-syscall", default-features = false }
@@ -41,7 +37,7 @@ spin = { version = "0.9", default-features = false }
 
 [features]
 default = ["alloc"]
-alloc = ["dep:alloc", "linked_list_allocator"]
+alloc = ["linked_list_allocator"]
 debug = ["log"]
 
 [profile.release]

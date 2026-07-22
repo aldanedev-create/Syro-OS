@@ -4,7 +4,11 @@ This directory contains bootloader-related code and configuration for Syro OS.
 
 ## Overview
 
-Syro OS uses a UEFI-first boot strategy with Limine as the primary bootloader. The boot components handle:
+Syro OS uses a UEFI-first boot strategy. The current source milestone is the
+Rust `syro-uefi-loader`, which links the freestanding kernel into `BOOTX64.EFI`,
+exits UEFI boot services, and enters the kernel through `BootInfoV1`. Limine
+configuration is retained as historical/incomplete work and is not selected by
+the current image command. The boot components handle:
 
 1. **Hardware initialization** - CPU, memory, devices
 2. **Kernel loading** - Load the kernel into memory
@@ -38,7 +42,20 @@ text
 
 ## Bootloader Options
 
-### Limine (Primary)
+### UEFI loader (current)
+
+The current UEFI loader is built with:
+
+```text
+cargo xtask build --component all
+cargo xtask image --bootloader uefi
+```
+
+The image command requires `mkfs.fat` and `mcopy` (available from WSL
+`dosfstools` and `mtools`). It stages `EFI/BOOT/BOOTX64.EFI`, core assets, and
+translation catalogs into a FAT EFI system partition.
+
+### Limine (retained, not current)
 
 Limine is the primary bootloader for Syro OS:
 
@@ -46,13 +63,9 @@ Limine is the primary bootloader for Syro OS:
 - **Features**: Protocol-based handoff, memory map
 - **Configuration**: `limine/limine.cfg`
 
-### Custom UEFI Loader (Future)
-
-A custom loader may be implemented later:
-
-- **Pros**: Full control, measured boot support
-- **Cons**: More work, maintenance burden
-- **Status**: Planned for future release
+The custom UEFI loader is no longer future work: its first handoff milestone is
+implemented under `boot/uefi-loader/`. Memory-map, GOP, ACPI, initrd, and kernel
+relocation fields are still separate loader milestones.
 
 ## Boot Protocol
 
@@ -114,15 +127,12 @@ bash
 # Build the protocol crate
 cargo build --package syro-boot-protocol
 
-# Build the bootloader (future)
-cargo build --package syro-bootloader
+# Build the UEFI loader and linked kernel
+cargo build --package syro-uefi-loader --target x86_64-unknown-uefi
 Create Bootable Image
 bash
-# With Limine
-cargo xtask build-image --bootloader limine
-
-# With custom loader (future)
-cargo xtask build-image --bootloader custom
+# With the current UEFI loader
+cargo xtask image --bootloader uefi
 Testing
 QEMU Testing
 bash

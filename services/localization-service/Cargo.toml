@@ -1,0 +1,13 @@
+[package]
+name = "syro-localization-service"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+syro-i18n = { path = "../../sdk/syro-i18n" }
+syro-locale = { path = "../../sdk/syro-locale" }
+
+[lints]
+workspace = true

@@ -6,7 +6,7 @@
 use crate::{ShellResult, ShellError};
 use alloc::string::String;
 use alloc::vec::Vec;
-use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use core::sync::atomic::{AtomicBool, Ordering};
 
 /// Process ID
 pub type Pid = u32;
@@ -47,8 +47,6 @@ pub struct ProcessInfo {
 pub struct SyroProcess {
     /// Initialized flag
     initialized: AtomicBool,
-    /// Next PID counter
-    next_pid: AtomicU32,
 }
 
 impl SyroProcess {
@@ -56,7 +54,6 @@ impl SyroProcess {
     pub const fn new() -> Self {
         Self {
             initialized: AtomicBool::new(false),
-            next_pid: AtomicU32::new(1),
         }
     }
 
@@ -79,50 +76,31 @@ impl SyroProcess {
 
     /// Fork a new process
     pub fn fork(&self) -> ShellResult<Pid> {
-        // TODO: Implement fork using Syro OS syscall
-        // For now, simulate fork
-        let pid = self.next_pid.fetch_add(1, Ordering::SeqCst);
-        log::debug!("Forked process: {}", pid);
-        Ok(pid)
+        Err(ShellError::NotImplemented)
     }
 
     /// Execute a program
     pub fn exec(&self, path: &str, args: &[String], env: &[String]) -> ShellResult<()> {
-        // TODO: Implement exec using Syro OS syscall
-        // For now, simulate exec
-        log::debug!("Exec: {} {:?}", path, args);
+        let _ = (path, args, env);
         Err(ShellError::NotImplemented)
     }
 
     /// Wait for a process
     pub fn wait(&self, pid: Pid) -> ShellResult<i32> {
-        // TODO: Implement wait using Syro OS syscall
-        // For now, simulate wait
-        log::debug!("Wait for PID: {}", pid);
-        Ok(0)
+        let _ = pid;
+        Err(ShellError::NotImplemented)
     }
 
     /// Kill a process
     pub fn kill(&self, pid: Pid, signal: i32) -> ShellResult<()> {
-        // TODO: Implement kill using Syro OS syscall
-        // For now, simulate kill
-        log::debug!("Kill PID: {} with signal: {}", pid, signal);
-        Ok(())
+        let _ = (pid, signal);
+        Err(ShellError::NotImplemented)
     }
 
     /// Get process information
     pub fn get_process_info(&self, pid: Pid) -> ShellResult<ProcessInfo> {
-        // TODO: Implement getting process info from Syro OS
-        // For now, return dummy info
-        Ok(ProcessInfo {
-            pid,
-            ppid: 0,
-            name: "process".to_string(),
-            state: ProcessState::Running,
-            exit_code: None,
-            cpu_time: 0,
-            memory_used: 0,
-        })
+        let _ = pid;
+        Err(ShellError::NotImplemented)
     }
 
     /// Get the current process ID
@@ -137,15 +115,14 @@ impl SyroProcess {
 
     /// Set process priority
     pub fn set_priority(&self, pid: Pid, priority: i32) -> ShellResult<()> {
-        // TODO: Implement priority setting using Syro OS syscall
-        log::debug!("Set priority for PID: {} to: {}", pid, priority);
-        Ok(())
+        let _ = (pid, priority);
+        Err(ShellError::NotImplemented)
     }
 
     /// Get process priority
     pub fn get_priority(&self, pid: Pid) -> ShellResult<i32> {
-        // TODO: Implement priority getting from Syro OS
-        Ok(0)
+        let _ = pid;
+        Err(ShellError::NotImplemented)
     }
 
     /// Send a signal to a process
@@ -155,7 +132,6 @@ impl SyroProcess {
 
     /// List all processes
     pub fn list_processes(&self) -> Vec<ProcessInfo> {
-        // TODO: Implement listing processes from Syro OS
         Vec::new()
     }
 }

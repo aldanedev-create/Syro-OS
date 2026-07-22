@@ -1,0 +1,10 @@
+[package]
+name = "syro-assets"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Validated logical asset access for Syro OS applications"
+
+[lints]
+workspace = true

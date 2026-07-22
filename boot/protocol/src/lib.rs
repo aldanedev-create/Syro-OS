@@ -48,10 +48,9 @@
 //! ```
 
 #![no_std]
-#![cfg_attr(feature = "alloc", feature(alloc))]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![deny(missing_docs)]
-#![deny(unsafe_code)]
+#![deny(unsafe_op_in_unsafe_fn)]
 #![allow(clippy::module_name_repetitions)]
 
 #[cfg(feature = "alloc")]
@@ -60,8 +59,10 @@ extern crate alloc;
 mod boot_info;
 mod memory_map;
 
-pub use boot_info::{BootInfo, BootInfoV1, FramebufferInfo, BootArgs, ProtocolVersion};
-pub use memory_map::{MemoryMap, MemoryRegion, MemoryRegionType, MemoryMapIter};
+#[cfg(feature = "alloc")]
+pub use boot_info::BootArgs;
+pub use boot_info::{BootInfo, BootInfoV1, FramebufferInfo, ProtocolVersion};
+pub use memory_map::{MemoryMap, MemoryMapIter, MemoryRegion, MemoryRegionType};
 
 use core::fmt;
 
@@ -115,24 +116,24 @@ impl Default for BootProtocolVersion {
 /// Validate boot information
 pub fn validate_boot_info<T: AsRef<BootInfo>>(info: T) -> Result<()> {
     let info = info.as_ref();
-    
+
     // Check version
     if info.version != 1 {
         return Err(BootError::InvalidVersion);
     }
-    
+
     // Validate magic if present
     if let Some(magic) = info.magic {
         if magic != 0xDEAD_BEEF {
             return Err(BootError::MalformedBootInfo);
         }
     }
-    
+
     // Validate memory map
     if info.memory_map_entries > 0 && info.memory_map_ptr.is_null() {
         return Err(BootError::InvalidMemoryMap);
     }
-    
+
     Ok(())
 }
 
@@ -177,13 +178,15 @@ impl BootInfoEntry {
     pub const fn new(entry_point: usize, args: *const core::ffi::c_void) -> Self {
         Self { entry_point, args }
     }
-    
+
     /// Get the entry point as a function pointer
     pub unsafe fn as_func_ptr<T>(&self) -> Option<fn() -> T> {
         if self.entry_point == 0 {
             None
         } else {
-            Some(core::mem::transmute(self.entry_point))
+            // SAFETY: The caller guarantees that `entry_point` has the
+            // requested function signature and remains valid for the call.
+            Some(unsafe { core::mem::transmute(self.entry_point) })
         }
     }
 }
@@ -203,27 +206,31 @@ pub struct BootloaderInfo {
 impl BootloaderInfo {
     /// Create a new bootloader info
     pub const fn new(name: *const u8, version: *const u8, vendor: *const u8) -> Self {
-        Self { name, version, vendor }
+        Self {
+            name,
+            version,
+            vendor,
+        }
     }
-    
+
     /// Get the name as a string
     pub fn name_str(&self) -> Option<&str> {
         unsafe {
             if self.name.is_null() {
                 None
             } else {
-                core::ffi::CStr::from_ptr(self.name).to_str().ok()
+                core::ffi::CStr::from_ptr(self.name.cast()).to_str().ok()
             }
         }
     }
-    
+
     /// Get the version as a string
     pub fn version_str(&self) -> Option<&str> {
         unsafe {
             if self.version.is_null() {
                 None
             } else {
-                core::ffi::CStr::from_ptr(self.version).to_str().ok()
+                core::ffi::CStr::from_ptr(self.version.cast()).to_str().ok()
             }
         }
     }
@@ -232,12 +239,12 @@ impl BootloaderInfo {
 #[cfg(test)]
 mod tests {
     use super::*;
-    
+
     #[test]
     fn test_boot_info_validation() {
         // TODO: Add tests when BootInfo is fully implemented
     }
-    
+
     #[test]
     fn test_memory_map_iter() {
         // TODO: Add tests for memory map iteration

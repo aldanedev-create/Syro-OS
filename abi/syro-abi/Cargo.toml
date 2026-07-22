@@ -19,8 +19,6 @@ all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
-# Core dependencies
-core = { version = "0.0", package = "core", optional = false }
 libm = { version = "0.2", default-features = false, optional = true }
 
 # Serialization (optional)
@@ -36,17 +34,6 @@ default = ["serde"]
 alloc = []
 serde = ["dep:serde", "dep:serde_repr"]
 std = ["serde", "alloc"]
-
-[profile.release]
-opt-level = 3
-debug = false
-lto = true
-panic = 'abort'
-
-[profile.dev]
-opt-level = 0
-debug = true
-panic = 'unwind'
 
 [lints]
 rust = { unsafe_code = "warn", missing_docs = "warn" }

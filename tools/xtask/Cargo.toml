@@ -43,13 +43,4 @@ sysinfo = "0.30"
 
 # Parsing
 regex = "1.10"
-
-[profile.release]
-opt-level = 3
-debug = false
-lto = true
-strip = true
-
-[profile.dev]
-opt-level = 0
-debug = true
+syro-assets = { path = "../../sdk/syro-assets" }

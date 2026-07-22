@@ -1,0 +1,26 @@
+# Packaged Syro theme. Source preserved at desktop/themes/default/theme.toml.
+
+[theme]
+name = "High Contrast"
+variant = "high-contrast"
+description = "High contrast theme for accessibility"
+
+[colors]
+primary = "#FFFFFF"
+secondary = "#CCCCCC"
+background = "#000000"
+foreground = "#FFFFFF"
+border = "#FFFFFF"
+success = "#00FF00"
+warning = "#FFFF00"
+error = "#FF0000"
+surface = "#000000"
+surface_variant = "#222222"
+on_surface_variant = "#CCCCCC"
+
+[sizes]
+small = 4
+medium = 8
+large = 16
+xl = 24
+radius = 0

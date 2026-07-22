@@ -601,6 +601,6 @@ mod tests {
     #[test]
     fn test_errno_display() {
         let err = Errno::ENOMEM;
-        assert_eq!(format!("{}", err), "ENOMEM (12)");
+        assert_eq!(std::format!("{}", err), "ENOMEM (12)");
     }
 }

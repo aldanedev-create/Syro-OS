@@ -119,29 +119,54 @@ pub struct Message {
 }
 
 impl Message {
-    /// Get the message data as a slice
-    pub fn data(&self) -> &[u8] {
-        unsafe {
-            core::slice::from_raw_parts(
-                self.data.as_ptr(),
-                self.data_len,
-            )
-        }
+    /// Get the message payload as a slice.
+    ///
+    /// # Safety
+    ///
+    /// The caller must ensure that this header is followed by at least
+    /// `data_len` initialized bytes for the lifetime of the returned slice.
+    #[allow(
+        unsafe_code,
+        reason = "the documented flexible-payload contract requires raw slice construction"
+    )]
+    pub unsafe fn data(&self) -> &[u8] {
+        // SAFETY: The caller guarantees that the flexible payload immediately
+        // follows this header and is valid for `data_len` bytes.
+        unsafe { core::slice::from_raw_parts(self.data.as_ptr(), self.data_len) }
     }
 
-    /// Get the message data as a mutable slice
-    pub fn data_mut(&mut self) -> &mut [u8] {
-        unsafe {
-            core::slice::from_raw_parts_mut(
-                self.data.as_mut_ptr(),
-                self.data_len,
-            )
-        }
+    /// Get the message payload as a mutable slice.
+    ///
+    /// # Safety
+    ///
+    /// The caller must ensure that this header is followed by at least
+    /// `data_len` initialized bytes, exclusively borrowed for the lifetime of
+    /// the returned slice.
+    #[allow(
+        unsafe_code,
+        reason = "the documented flexible-payload contract requires raw mutable slice construction"
+    )]
+    pub unsafe fn data_mut(&mut self) -> &mut [u8] {
+        // SAFETY: The caller guarantees that the flexible payload immediately
+        // follows this header, is valid for `data_len` bytes, and is uniquely
+        // borrowed for the returned slice.
+        unsafe { core::slice::from_raw_parts_mut(self.data.as_mut_ptr(), self.data_len) }
     }
 
-    /// Get the message as a string (UTF-8)
-    pub fn as_str(&self) -> Option<&str> {
-        core::str::from_utf8(self.data()).ok()
+    /// Get the message payload as UTF-8.
+    ///
+    /// # Safety
+    ///
+    /// The caller must uphold the same payload-validity requirements as
+    /// [`Self::data`].
+    #[allow(
+        unsafe_code,
+        reason = "the documented flexible-payload contract is forwarded to data"
+    )]
+    pub unsafe fn as_str(&self) -> Option<&str> {
+        // SAFETY: The method inherits the payload validity guarantee required
+        // by `data` from its caller.
+        unsafe { core::str::from_utf8(self.data()).ok() }
     }
 
     /// Check if the message is empty

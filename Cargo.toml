@@ -1,106 +1,34 @@
 [workspace]
 resolver = "3"
 members = [
+    "abi/syro-abi",
+    "boot/protocol",
+    "boot/uefi-loader",
     "kernel",
-    "bootloader",
-    "services/*",
-    "desktop/*",
-    "shell/*",
-    "browser/*",
-    "sdk/*",
-    "tools/*",
-    "xtask",
-    "examples/*",
+    "sdk/syro-assets",
+    "sdk/syro-i18n",
+    "sdk/syro-locale",
+    "services/localization-service",
+    "tools/xtask",
 ]
-
-[workspace.dependencies]
-# Kernel dependencies
-kernel-utils = { path = "kernel/utils" }
-arch = { path = "kernel/arch" }
-memory = { path = "kernel/memory" }
-process = { path = "kernel/process" }
-ipc = { path = "kernel/ipc" }
-fs = { path = "kernel/fs" }
-security = { path = "kernel/security" }
-drivers = { path = "kernel/drivers" }
-net = { path = "kernel/net" }
-logging = { path = "kernel/logging" }
-
-# Service dependencies
-init-service = { path = "services/init" }
-login-service = { path = "services/login" }
-session-service = { path = "services/session" }
-storage-service = { path = "services/storage" }
-network-service = { path = "services/network" }
-package-service = { path = "services/package" }
-permission-service = { path = "services/permission" }
-notification-service = { path = "services/notification" }
-update-service = { path = "services/update" }
-audio-service = { path = "services/audio" }
-
-# Desktop dependencies
-compositor = { path = "desktop/compositor" }
-window-manager = { path = "desktop/window-manager" }
-shell = { path = "desktop/shell" }
-gui-toolkit = { path = "desktop/gui-toolkit" }
-themes = { path = "desktop/themes" }
-
-# Shell dependencies
-ion-upstream = { path = "shell/ion-upstream" }
-syro-shell-adapter = { path = "shell/syro-shell-adapter" }
-syro-commands = { path = "shell/syro-commands" }
-
-# Browser dependencies
-browser-app = { path = "browser/app" }
-engine-adapter = { path = "browser/engine-adapter" }
-servo-port = { path = "browser/servo-port" }
-browser-services = { path = "browser/browser-services" }
-
-# SDK dependencies
-syro-sdk = { path = "sdk/syro-sdk" }
-syro-gui = { path = "sdk/syro-gui" }
-syro-fs = { path = "sdk/syro-fs" }
-syro-net = { path = "sdk/syro-net" }
-syro-package = { path = "sdk/syro-package" }
-cargo-syro = { path = "sdk/cargo-syro" }
-
-# Tools
-xtask = { path = "tools/xtask" }
-
-# Shared dependencies
-bitflags = "2.4"
-spin = "0.9"
-once_cell = "1.19"
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-toml = "0.8"
-anyhow = "1.0"
-thiserror = "1.0"
-log = "0.4"
-env_logger = "0.10"
-rand = "0.8"
-hashbrown = "0.14"
-crossbeam-channel = "0.5"
-x86_64 = "0.14"
-uart_16550 = "0.2"
-volatile = "0.4"
-linked_list_allocator = "0.10"
-multiboot2 = "0.18"
-limine = "0.1"
-uefi = "0.28"
-uefi-services = "0.25"
-
-[workspace.lints]
-rust = { unsafe_code = "warn", missing_docs = "warn", unreachable_pub = "warn" }
+default-members = [
+    "abi/syro-abi",
+    "boot/protocol",
+    "tools/xtask",
+]
 
 [workspace.package]
 authors = ["Syro OS Contributors"]
 edition = "2024"
 license = "Apache-2.0 OR MIT"
-repository = "https://github.com/syro-os/syro-os"
-documentation = "https://docs.syro-os.org"
+repository = "https://github.com/aldanedev-create/Syro-Os-SC-"
 readme = "README.md"
-rust-version = "1.80"
+rust-version = "1.85"
+
+[workspace.lints.rust]
+unsafe_code = "warn"
+missing_docs = "warn"
+unreachable_pub = "warn"
 
 [profile.dev]
 opt-level = 0
@@ -108,7 +36,6 @@ debug = true
 debug-assertions = true
 overflow-checks = true
 lto = false
-panic = 'unwind'
 incremental = true
 codegen-units = 256
 
@@ -118,7 +45,7 @@ debug = false
 debug-assertions = false
 overflow-checks = false
 lto = true
-panic = 'abort'
+panic = "abort"
 incremental = false
 codegen-units = 1
 strip = true
@@ -126,14 +53,13 @@ strip = true
 [profile.kernel-dev]
 inherits = "dev"
 opt-level = 1
-panic = 'abort'
+panic = "abort"
 lto = false
 codegen-units = 16
-debug-assertions = true
 
 [profile.kernel-release]
 inherits = "release"
 opt-level = 3
-panic = 'abort'
+panic = "abort"
 lto = true
 strip = true

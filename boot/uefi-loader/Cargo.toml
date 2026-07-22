@@ -2,112 +2,21 @@
 name = "syro-uefi-loader"
 version = "0.1.0"
 edition = "2024"
-authors = ["Syro OS Contributors"]
-description = "UEFI bootloader for Syro OS"
+autolib = false
+autotests = false
+description = "UEFI boot stage for Syro OS"
 license = "Apache-2.0 OR MIT"
-repository = "https://github.com/syro-os/syro-os"
-documentation = "https://docs.syro-os.org/uefi-loader"
-readme = "README.md"
-keywords = ["uefi", "bootloader", "os", "boot", "efi"]
-categories = ["no-std", "embedded", "os"]
+repository = "https://github.com/aldanedev-create/Syro-Os-SC-"
 
-[package.metadata]
-cargo-xtask = { path = "../../tools/xtask" }
-
-[package.metadata.docs.rs]
-all-features = true
-rustdoc-args = ["--cfg", "docsrs"]
+[[bin]]
+name = "BOOTX64"
+path = "src/main.rs"
 
 [dependencies]
-# UEFI core dependencies
-uefi = { version = "0.28", default-features = false, features = ["alloc", "logger"] }
-uefi-services = { version = "0.25", default-features = false }
-
-# Core utilities
 log = { version = "0.4", default-features = false }
-spin = { version = "0.9", default-features = false }
-once_cell = { version = "1.19", default-features = false }
-
-# Memory management
-linked_list_allocator = { version = "0.10", default-features = false, features = ["alloc"] }
-bitflags = { version = "2.4", default-features = false }
-
-# Serialization
-serde = { version = "1.0", default-features = false, features = ["derive"], optional = true }
-serde_json = { version = "1.0", default-features = false, features = ["alloc"], optional = true }
-
-# Boot protocol (local)
-syro-boot-protocol = { path = "../protocol", default-features = false, features = ["alloc"] }
-
-# Graphics
-embedded-graphics = { version = "0.8", default-features = false, features = ["alloc"], optional = true }
-tinybmp = { version = "0.4", default-features = false, optional = true }
-tinytga = { version = "0.6", default-features = false, optional = true }
-
-# File system support
-fatfs = { version = "0.4", default-features = false, features = ["alloc"], optional = true }
-
-# Cryptographic verification (optional)
-ring = { version = "0.17", default-features = false, features = ["alloc"], optional = true }
-sha2 = { version = "0.10", default-features = false, features = ["alloc"], optional = true }
-
-[features]
-default = ["graphics", "fatfs", "serde"]
-graphics = ["dep:embedded-graphics", "dep:tinybmp", "dep:tinytga"]
-fatfs = ["dep:fatfs"]
-serde = ["dep:serde", "dep:serde_json"]
-secure-boot = ["dep:ring", "dep:sha2"]
-bios-boot = []
-debug = ["uefi/logger"]
-alloc = []
-
-# Development features
-dev = ["debug", "alloc"]
-
-# Release features
-release = ["secure-boot", "graphics", "fatfs"]
-
-[dev-dependencies]
-pretty_assertions = "1.4"
-
-[profile.dev]
-opt-level = 1
-debug = true
-debug-assertions = true
-overflow-checks = true
-lto = false
-panic = 'abort'
-incremental = true
-codegen-units = 256
-
-[profile.release]
-opt-level = 3
-debug = false
-debug-assertions = false
-overflow-checks = false
-lto = true
-panic = 'abort'
-incremental = false
-codegen-units = 1
-strip = true
-
-[profile.kernel-dev]
-inherits = "dev"
-opt-level = 1
-panic = 'abort'
-lto = false
-codegen-units = 16
-debug-assertions = true
-
-[profile.kernel-release]
-inherits = "release"
-opt-level = 3
-panic = 'abort'
-lto = true
-strip = true
+uefi = { version = "0.28", default-features = false, features = ["logger", "panic_handler"] }
+syro-boot-protocol = { path = "../protocol", default-features = false }
+syro-kernel = { path = "../../kernel", default-features = false }
 
 [lints]
-rust = { unsafe_code = "warn", missing_docs = "warn" }
-
-[build-dependencies]
-# Build script dependencies
+workspace = true

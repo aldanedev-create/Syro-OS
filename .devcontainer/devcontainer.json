@@ -1,0 +1,33 @@
+{
+  "name": "Syro OS development",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "remoteUser": "vscode",
+  "containerEnv": {
+    "CARGO_HOME": "/workspaces/.cargo",
+    "CARGO_TARGET_DIR": "/workspaces/.cargo-target",
+    "CARGO_NET_GIT_FETCH_WITH_CLI": "true"
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "vadimcn.vscode-lldb",
+        "tamasfe.even-better-toml",
+        "github.copilot",
+        "github.copilot-chat"
+      ],
+      "settings": {
+        "rust-analyzer.cargo.target": "x86_64-unknown-uefi",
+        "rust-analyzer.check.allTargets": false,
+        "files.watcherExclude": {
+          "**/target/**": true,
+          "**/.cargo-target/**": true
+        }
+      }
+    }
+  }
+}

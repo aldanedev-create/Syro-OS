@@ -3,6 +3,30 @@
 # Comprehensive ignore patterns for Rust OS development
 # ============================================================
 
+# Keep repository automation and Codespaces configuration versioned.
+!.github/
+!.github/**
+!.devcontainer/
+!.devcontainer/**
+!.codespaces/
+!.codespaces/**
+
+# Keep the existing local CI templates opt-in until their jobs are brought in
+# line with the current UEFI-only milestone. The agent guidance is intentional
+# repository source and remains tracked.
+.github/workflows/
+.github/ISSUE_TEMPLATE/
+.github/CODEOWNERS
+!.github/copilot-instructions.md
+
+# Keep the existing local CI templates opt-in until their jobs are brought in
+# line with the current UEFI-only milestone. The agent guidance is intentional
+# repository source and remains tracked.
+.github/workflows/
+.github/ISSUE_TEMPLATE/
+.github/CODEOWNERS
+!.github/copilot-instructions.md
+
 # ------------------------------
 # Rust build artifacts
 # ------------------------------
@@ -372,6 +396,15 @@ qemu-*
 *.vdi
 *.snapshot
 
+# Repository configuration must remain versioned even though an older rule
+# above historically ignored the whole .github directory.
+!.github/
+!.github/**
+!.devcontainer/
+!.devcontainer/**
+!.codespaces/
+!.codespaces/**
+
 # ------------------------------
 # Release artifacts
 # ------------------------------
@@ -494,3 +527,19 @@ TAGS
 *.valgrind
 *.strace
 *.ltrace
+
+# Codespaces configuration is source, not generated output.
+!.github/
+!.github/**
+!.devcontainer/
+!.devcontainer/**
+!.codespaces/
+!.codespaces/**
+
+# Keep the existing local CI templates opt-in until their jobs are brought in
+# line with the current UEFI-only milestone. The agent guidance is intentional
+# repository source and remains tracked.
+.github/workflows/
+.github/ISSUE_TEMPLATE/
+.github/CODEOWNERS
+!.github/copilot-instructions.md

@@ -1,0 +1,38 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: syro-settings 0.1\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "settings.title"
+msgstr "Settings"
+
+msgid "settings.language_region"
+msgstr "Language and Region"
+
+msgid "settings.display_language"
+msgstr "Display language"
+
+msgid "settings.region"
+msgstr "Region"
+
+msgid "settings.date_format"
+msgstr "Date format"
+
+msgid "settings.time_format"
+msgstr "Time format"
+
+msgid "settings.first_day_of_week"
+msgstr "First day of week"
+
+msgid "settings.measurement_system"
+msgstr "Measurement system"
+
+msgid "settings.time_zone"
+msgstr "Time zone"
+
+msgid "settings.translation_updates"
+msgstr "Translation update status"
+
+msgid "settings.logout_required"
+msgstr "Some language changes apply after you log out and sign back in."

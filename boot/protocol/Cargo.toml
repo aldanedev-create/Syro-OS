@@ -13,16 +13,13 @@ categories = ["no-std", "embedded", "os"]
 
 [features]
 default = ["alloc", "serde"]
-alloc = ["dep:alloc"]
+alloc = []
 serde = ["dep:serde", "dep:serde_repr"]
 
 [dependencies]
 # Core dependencies
 libm = { version = "0.2", optional = true }
 bitflags = { version = "2.4", default-features = false }
-
-# Allocation (optional)
-alloc = { version = "0.0", package = "alloc", optional = true }
 
 # Serialization (optional)
 serde = { version = "1.0", features = ["derive"], optional = true }
