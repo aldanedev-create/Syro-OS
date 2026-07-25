@@ -18,5 +18,11 @@ uefi = { version = "0.28", default-features = false, features = ["logger", "pani
 syro-boot-protocol = { path = "../protocol", default-features = false }
 syro-kernel = { path = "../../kernel", default-features = false }
 
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+
 [lints]
 workspace = true

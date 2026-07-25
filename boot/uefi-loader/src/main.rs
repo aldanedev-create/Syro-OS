@@ -9,9 +9,15 @@
 
 use log::info;
 use uefi::prelude::*;
-use uefi::table::boot::MemoryType;
+use uefi::proto::console::gop::GraphicsOutput;
+use uefi::table::boot::{MemoryType, SearchType};
 
 use syro_boot_protocol::BootInfoV1;
+
+#[repr(C, align(8))]
+struct MemoryMapStorage([u8; 4096]);
+
+static mut MEMORY_MAP_STORAGE: MemoryMapStorage = MemoryMapStorage([0; 4096]);
 
 /// Start the Syro UEFI boot stage.
 #[entry]

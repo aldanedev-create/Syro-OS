@@ -31,5 +31,11 @@ syro-boot-protocol = { path = "../boot/protocol", default-features = false }
 default = ["serial"]
 serial = []
 
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+
 [lints]
 rust = { unsafe_code = "warn", missing_docs = "warn" }

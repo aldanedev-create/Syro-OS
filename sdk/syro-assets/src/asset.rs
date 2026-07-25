@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use crate::cache::{shared, AssetCache};
 use crate::path::checked_asset_path;
-use crate::{AssetBytes, AssetError, AssetProvider, Icon, IconSize, SoundAsset, SyroTheme, ThemeId};
+use crate::{AssetBytes, AssetError, AssetProvider, Icon, IconSize, SoundAsset, SyroTheme};
 
 /// A stable logical identifier, such as `syro.icon.terminal`.
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

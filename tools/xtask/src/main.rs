@@ -12,11 +12,11 @@
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::{Command, exit};
+use std::process::Command;
 
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
-use colored::*;
+use colored::Colorize;
 use syro_assets::AssetManifest;
 
 /// Syro OS Build System
@@ -196,12 +196,14 @@ fn main() -> Result<()> {
     let cli = Cli::parse();
 
     // Set up logging
-    if cli.verbose {
-        env::set_var("RUST_LOG", "debug");
-    } else if cli.quiet {
-        env::set_var("RUST_LOG", "error");
-    } else {
-        env::set_var("RUST_LOG", "info");
+    unsafe {
+        if cli.verbose {
+            env::set_var("RUST_LOG", "debug");
+        } else if cli.quiet {
+            env::set_var("RUST_LOG", "error");
+        } else {
+            env::set_var("RUST_LOG", "info");
+        }
     }
     env_logger::init();
 
@@ -283,6 +285,11 @@ fn cmd_build(profile: &str, arch: &str, component: &str, clean: bool) -> Result<
     }
 
     let mut uefi_args = vec![
+        "+nightly-2026-07-21",
+        "-Z",
+        "build-std=core,compiler_builtins",
+        "-Z",
+        "unstable-options",
         "build",
         "--package",
         "syro-uefi-loader",
@@ -464,13 +471,26 @@ fn cmd_image(output: Option<&Path>, bootloader: &str, debug: bool, release: bool
     cmd_build(profile, "x86_64", "all", false)?;
 
     let artifact_dir = if release { "release" } else { "debug" };
-    let loader = Path::new("target")
-        .join("x86_64-unknown-uefi")
-        .join(artifact_dir)
-        .join("BOOTX64.efi");
-    if !loader.is_file() {
-        bail!("UEFI build completed without producing {}", loader.display());
+    let mut possible_loaders = vec![
+        PathBuf::from("target")
+            .join("x86_64-unknown-uefi")
+            .join(artifact_dir)
+            .join("BOOTX64.efi"),
+        PathBuf::from("/workspaces/.cargo-target")
+            .join("x86_64-unknown-uefi")
+            .join(artifact_dir)
+            .join("BOOTX64.efi"),
+    ];
+    if profile == "release" {
+        possible_loaders.push(PathBuf::from("/workspaces/.cargo-target")
+            .join("x86_64-unknown-uefi")
+            .join("release")
+            .join("BOOTX64.efi"));
     }
+    let loader = possible_loaders.iter().find(|path| path.is_file()).cloned();
+    let Some(loader) = loader else {
+        bail!("UEFI build completed without producing a BOOTX64.efi artifact in the expected locations");
+    };
 
     let staging = Path::new("target").join("syro-esp");
     if staging.exists() {
@@ -501,19 +521,21 @@ fn cmd_image(output: Option<&Path>, bootloader: &str, debug: bool, release: bool
         bail!("mkfs.fat could not format {}", output_path.display());
     }
 
-    let source = format!("{}/*", staging.display());
-    let mcopy = Command::new("mcopy")
-        .args([
-            "-s",
-            "-i",
-            output_path.to_str().context("Image path is not UTF-8")?,
-            &source,
-            "::",
-        ])
-        .status()
-        .context("Copying EFI files requires mcopy (install mtools in WSL)")?;
-    if !mcopy.success() {
-        bail!("mcopy could not populate {}", output_path.display());
+    let image_path = output_path.to_str().context("Image path is not UTF-8")?;
+    for source in [staging.join("EFI"), staging.join("system")] {
+        let mcopy = Command::new("mcopy")
+            .args([
+                "-s",
+                "-i",
+                image_path,
+                source.to_str().context("Staging path is not UTF-8")?,
+                &format!("::/{}", source.file_name().and_then(|name| name.to_str()).unwrap_or("root")),
+            ])
+            .status()
+            .context("Copying EFI files requires mcopy (install mtools in WSL)")?;
+        if !mcopy.success() {
+            bail!("mcopy could not populate {}", output_path.display());
+        }
     }
 
     println!("UEFI image created at {}", output_path.display());
@@ -697,10 +719,10 @@ fn cmd_info() -> Result<()> {
     println!("System:");
     println!(
         "  OS: {} {}",
-        sys.name().unwrap_or("Unknown"),
-        sys.kernel_version().unwrap_or("")
+        sysinfo::System::name().unwrap_or_else(|| "Unknown".to_string()),
+        sysinfo::System::kernel_version().unwrap_or_else(|| "".to_string())
     );
-    println!("  Hostname: {}", sys.host_name().unwrap_or("Unknown"));
+    println!("  Hostname: {}", sysinfo::System::host_name().unwrap_or_else(|| "Unknown".to_string()));
     println!("  CPU: {}", sys.cpus().len());
     println!("  Memory: {} MB", sys.total_memory() / 1024 / 1024);
     println!();
@@ -763,10 +785,9 @@ fn find_project_root() -> Result<PathBuf> {
 
 /// Run a cargo command
 fn run_cargo(args: &[&str]) -> Result<()> {
-    let status = Command::new("cargo")
-        .args(args)
-        .status()
-        .context("Failed to run cargo command")?;
+    let mut cmd = Command::new("cargo");
+    cmd.args(args);
+    let status = cmd.status().context("Failed to run cargo command")?;
 
     if !status.success() {
         bail!("Cargo command failed");
@@ -878,42 +899,6 @@ fn sha256_file(path: &str) -> Result<String> {
     }
 
     Ok(hex::encode(hasher.finalize()))
-}
-
-/// Color helper for output
-trait ColorExt {
-    fn green(&self) -> String;
-    fn red(&self) -> String;
-    fn yellow(&self) -> String;
-    fn blue(&self) -> String;
-    fn cyan(&self) -> String;
-    fn bold(&self) -> String;
-}
-
-impl ColorExt for str {
-    fn green(&self) -> String {
-        self.green().to_string()
-    }
-
-    fn red(&self) -> String {
-        self.red().to_string()
-    }
-
-    fn yellow(&self) -> String {
-        self.yellow().to_string()
-    }
-
-    fn blue(&self) -> String {
-        self.blue().to_string()
-    }
-
-    fn cyan(&self) -> String {
-        self.cyan().to_string()
-    }
-
-    fn bold(&self) -> String {
-        self.bold().to_string()
-    }
 }
 
 #[cfg(test)]
