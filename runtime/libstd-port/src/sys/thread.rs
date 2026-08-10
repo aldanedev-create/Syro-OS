@@ -98,7 +98,7 @@ impl ThreadHandle {
         // Wait for the thread to exit
         while self.is_alive() {
             user::thread_yield()
-                .map_err(|e| StdError::from(e.code()))?;
+                .map_err(|e| StdError::from(e.as_i32()))?;
         }
         Ok(())
     }
@@ -167,7 +167,7 @@ impl ThreadBuilder {
         // Spawn the thread using system call
         let entry = thread_entry as usize;
         let tid = user::thread_create(entry, arg_ptr)
-            .map_err(|e| StdError::from(e.code()))?;
+            .map_err(|e| StdError::from(e.as_i32()))?;
 
         Ok(ThreadHandle {
             id: tid,

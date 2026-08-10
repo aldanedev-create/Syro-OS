@@ -1,4 +1,5 @@
-//! Networking implementation for the Syro OS standard library
+use alloc::string::ToString;
+//Networking implementation for the Syro OS standard library
 
 use crate::{StdResult, StdError};
 use alloc::string::String;
@@ -209,7 +210,7 @@ impl UdpSocket {
     /// Create a new UDP socket
     pub fn new() -> StdResult<Self> {
         let fd = user::socket(AddressFamily::IPv4, SocketType::Datagram)
-            .map_err(|e| StdError::from(e.code()))?;
+            .map_err(|e| StdError::from(e.as_i32()))?;
 
         Ok(Self { fd })
     }
@@ -218,20 +219,20 @@ impl UdpSocket {
     pub fn bind(&self, addr: &SocketAddr) -> StdResult<()> {
         let addr_abi = addr.to_abi();
         user::bind(self.fd, &addr_abi)
-            .map_err(|e| StdError::from(e.code()))
+            .map_err(|e| StdError::from(e.as_i32()))
     }
 
     /// Send data to a remote address
     pub fn send_to(&self, addr: &SocketAddr, buffer: &[u8]) -> StdResult<usize> {
         let addr_abi = addr.to_abi();
         user::send_to(self.fd, &addr_abi, buffer)
-            .map_err(|e| StdError::from(e.code()))
+            .map_err(|e| StdError::from(e.as_i32()))
     }
 
     /// Receive data from a remote address
     pub fn receive_from(&self, buffer: &mut [u8]) -> StdResult<(usize, SocketAddr)> {
         let (bytes, addr_abi) = user::receive_from(self.fd, buffer)
-            .map_err(|e| StdError::from(e.code()))?;
+            .map_err(|e| StdError::from(e.as_i32()))?;
 
         let addr = SocketAddr::from_abi(&addr_abi);
         Ok((bytes, addr))

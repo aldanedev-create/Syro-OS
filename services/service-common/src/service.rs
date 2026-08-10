@@ -3,11 +3,12 @@
 //! This module provides service management functionality including
 //! service registration, lifecycle management, and IPC.
 
+use syro_syscall::user;
 use crate::{ServiceResult, ServiceError, ServiceConfig, ServiceInfo, ServiceEvent};
 use crate::health::{HealthMonitor, HealthCheck};
 use alloc::boxed::Box;
 use alloc::collections::BTreeMap;
-use alloc::string::String;
+use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicU64, AtomicBool, Ordering};
@@ -400,7 +401,7 @@ impl ServiceManager {
 
     /// Wait for a service to reach a status
     pub fn wait_for_status(&self, id: &str, target: ServiceStatus, timeout_ms: u64) -> ServiceResult<()> {
-        let start = crate::syscall::user::clock_get(0).unwrap_or(0);
+        let start = user::clock_get(0).unwrap_or(0);
         let mut elapsed = 0;
 
         while elapsed < timeout_ms {
@@ -411,7 +412,7 @@ impl ServiceManager {
             }
             // Sleep for a short time
             syro_std::thread::sleep(10);
-            elapsed = crate::syscall::user::clock_get(0).unwrap_or(0).saturating_sub(start);
+            elapsed = user::clock_get(0).unwrap_or(0).saturating_sub(start);
         }
 
         Err(ServiceError::Timeout)

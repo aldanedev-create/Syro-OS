@@ -10,6 +10,7 @@
 
 use alloc::string::String;
 use alloc::vec::Vec;
+use alloc::boxed::Box;
 
 /// Accessible role
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

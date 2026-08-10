@@ -9,18 +9,21 @@
 
 use crate::{
     Rect, Point, Size, Color, Font, Border, Shadow, Padding, Margin,
-    Layout, LayoutContext, LayoutResult, Alignment,
+    Layout, LayoutContext, LayoutConstraints, Alignment,
     GuiResult, GuiError, next_widget_id,
 };
+use crate::layout::LayoutResult;
+
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::vec::Vec;
 use alloc::sync::Arc;
 use core::cell::RefCell;
 use core::any::Any;
+use alloc::string::ToString;
 
 /// Widget ID
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct WidgetId(pub u64);
 
 impl WidgetId {
@@ -36,7 +39,7 @@ impl WidgetId {
 }
 
 /// Widget state
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Copy)]
 pub struct WidgetState {
     /// Focused flag
     pub focused: bool,
@@ -66,7 +69,7 @@ impl Default for WidgetState {
 }
 
 /// Event types
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub enum Event {
     /// Mouse enter
     MouseEnter,
@@ -101,7 +104,7 @@ pub enum Event {
 }
 
 /// Mouse button
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Copy, PartialEq, Eq)]
 pub enum MouseButton {
     Left,
     Right,
@@ -111,7 +114,7 @@ pub enum MouseButton {
 }
 
 /// Key modifiers
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug,  Copy, Default)]
 pub struct KeyModifiers {
     pub shift: bool,
     pub ctrl: bool,

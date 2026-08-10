@@ -1,9 +1,13 @@
-//! System-specific implementations for the Syro OS standard library
+/// System-specific implementations for the Syro OS standard library
+
 
 pub mod fs;
+/// Networking implementation for the Syro OS standard library.
+
 pub mod net;
 pub mod thread;
 
+use alloc::string::String;
 use alloc::string::ToString;
 use core::sync::atomic::{AtomicBool, Ordering};
 

@@ -5,7 +5,7 @@
 //! - Theme variants (light/dark)
 //! - Theme manager
 //! - Theme loading and switching
-
+use alloc::string::ToString;
 use crate::{Color, Font, Border, Shadow};
 use alloc::collections::BTreeMap;
 use alloc::string::String;

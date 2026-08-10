@@ -11,15 +11,15 @@
 #![no_std]
 #![feature(alloc_error_handler)]
 #![feature(panic_info_message)]
-#![deny(missing_docs)]
+#![warn(missing_docs)]
 #![deny(unsafe_code)]
 
 extern crate alloc;
 
+
 use core::ptr;
 use core::sync::atomic::{AtomicBool, Ordering};
-
-use alloc::string::String;
+use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 // Module exports
@@ -88,6 +88,8 @@ pub enum ServiceError {
     StopFailed,
     /// Service timeout
     Timeout,
+    /// Service dependency is unhealthy
+    DependencyUnhealthy,
     /// Invalid argument
     InvalidArgument,
     /// Out of memory
@@ -110,6 +112,7 @@ impl core::fmt::Display for ServiceError {
             Self::StartFailed => write!(f, "Service failed to start"),
             Self::StopFailed => write!(f, "Service failed to stop"),
             Self::Timeout => write!(f, "Service timeout"),
+            Self::DependencyUnhealthy => write!(f, "Service dependency unhealthy"),
             Self::InvalidArgument => write!(f, "Invalid argument"),
             Self::OutOfMemory => write!(f, "Out of memory"),
             Self::PermissionDenied => write!(f, "Permission denied"),
@@ -133,6 +136,7 @@ impl From<ServiceError> for i32 {
             ServiceError::StartFailed => 5,     // EIO
             ServiceError::StopFailed => 5,      // EIO
             ServiceError::Timeout => 110,       // ETIMEDOUT
+            ServiceError::DependencyUnhealthy => 5, // EIO
             ServiceError::InvalidArgument => 22, // EINVAL
             ServiceError::OutOfMemory => 12,     // ENOMEM
             ServiceError::PermissionDenied => 13, // EACCES

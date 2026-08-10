@@ -3,11 +3,14 @@
 //! This module provides health check functionality for system services
 //! including health status, health checks, and health monitoring.
 
-use crate::{ServiceResult, ServiceError};
-use alloc::string::String;
+use alloc::boxed::Box;
+use alloc::string::{String, ToString};
 use alloc::vec::Vec;
-use core::time::Duration;
 use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use core::time::Duration;
+use syro_syscall::user;
+
+use crate::{ServiceError, ServiceResult};
 
 /// Health status of a service
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -237,7 +240,7 @@ impl HealthMonitor {
         if let Some(check) = &self.check {
             let result = check.check();
             self.last_result = Some(result.clone());
-            self.last_check_time.store(crate::syscall::user::clock_get(0).unwrap_or(0), Ordering::Release);
+            self.last_check_time.store(user::clock_get(0).unwrap_or(0), Ordering::Release);
             Some(result)
         } else {
             None
@@ -265,7 +268,7 @@ impl HealthMonitor {
     /// Get the time since the last check
     pub fn time_since_last_check(&self) -> u64 {
         let last = self.last_check_time.load(Ordering::Acquire);
-        let now = crate::syscall::user::clock_get(0).unwrap_or(0);
+        let now = user::clock_get(0).unwrap_or(0);
         now.saturating_sub(last)
     }
 

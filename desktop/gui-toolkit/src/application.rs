@@ -5,7 +5,7 @@
 //! - Event loop
 //! - Window management
 //! - Application configuration
-
+use alloc::string::ToString;
 use crate::{GuiResult, GuiError, Widget, Rect, Size, Point};
 use alloc::boxed::Box;
 use alloc::string::String;

@@ -28,8 +28,7 @@ syro-std = { path = "../../runtime/libstd-port", default-features = false }
 serde = { version = "1.0", default-features = false, features = ["derive", "alloc"], optional = true }
 
 # Logging
-log = { version = "0.4", default-features = false, optional = true }
-
+log = { version = "0.4", default-features = false }
 # Synchronization
 spin = { version = "0.9", default-features = false }
 
@@ -37,8 +36,7 @@ spin = { version = "0.9", default-features = false }
 default = ["alloc", "serde"]
 alloc = []
 serde = ["dep:serde"]
-debug = ["dep:log"]
-
+debug = []
 [profile.release]
 opt-level = 3
 debug = false

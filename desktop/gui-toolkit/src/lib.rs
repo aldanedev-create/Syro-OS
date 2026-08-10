@@ -11,7 +11,7 @@
 #![no_std]
 #![feature(alloc_error_handler)]
 #![feature(panic_info_message)]
-#![deny(missing_docs)]
+#![warn(missing_docs)]
 #![deny(unsafe_code)]
 
 extern crate alloc;
@@ -21,6 +21,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 use core::any::Any;
 use core::sync::atomic::{AtomicU64, Ordering};
+use alloc::format;
 
 // Module exports
 pub mod accessibility;

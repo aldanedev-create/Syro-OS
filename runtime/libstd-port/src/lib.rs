@@ -33,7 +33,7 @@ use core::sync::atomic::{AtomicBool, Ordering};
 use alloc::string::String;
 use alloc::vec::Vec;
 
-// Module exports
+/// System-dependent implementations for the standard library port.
 pub mod sys;
 
 // Re-export for convenience
