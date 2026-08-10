@@ -32,9 +32,12 @@
 //! ```
 
 #![no_std]
+#![feature(never_type)]
 #![deny(missing_docs)]
-#![deny(unsafe_code)]
+#![allow(unsafe_code)]
 #![allow(clippy::module_name_repetitions)]
+
+extern crate alloc;
 
 #[cfg(feature = "std")]
 extern crate std;
@@ -60,9 +63,6 @@ pub mod numbers;
 
 /// User-space system call bindings
 pub mod user;
-
-/// Internal system call implementation
-mod syscall;
 
 /// System call argument type
 pub type SyscallArg = usize;
@@ -134,20 +134,17 @@ pub fn is_error(ret: SyscallRet) -> bool {
     (ret as i64) < 0
 }
 
-/// Convert a syscall result to a Result
+/// Convert a syscall result to a Result<usize>.
 #[inline(always)]
-pub fn to_result<T>(ret: SyscallRet) -> Result<T>
-where
-    T: From<SyscallRet>,
-{
+pub fn to_result(ret: SyscallRet) -> Result<usize> {
     if is_error(ret) {
         Err(Errno::from_i32(-(ret as i32)))
     } else {
-        Ok(T::from(ret))
+        Ok(ret)
     }
 }
 
-/// Convert a syscall result to a Result with a custom conversion
+/// Convert a syscall result to a Result with a custom conversion.
 #[inline(always)]
 pub fn to_result_with<T, F>(ret: SyscallRet, f: F) -> Result<T>
 where
@@ -158,6 +155,54 @@ where
     } else {
         Ok(f(ret))
     }
+}
+
+/// Convert a syscall result to a Result<()>.
+#[inline(always)]
+pub fn to_result_unit(ret: SyscallRet) -> Result<()> {
+    to_result_with(ret, |_| ())
+}
+
+/// Convert a syscall result to a Result<usize>.
+#[inline(always)]
+pub fn to_result_usize(ret: SyscallRet) -> Result<usize> {
+    to_result_with(ret, |value| value)
+}
+
+/// Convert a syscall result to a Result<i32>.
+#[inline(always)]
+pub fn to_result_i32(ret: SyscallRet) -> Result<i32> {
+    to_result_with(ret, |value| value as i32)
+}
+
+/// Convert a syscall result to a Result<u64>.
+#[inline(always)]
+pub fn to_result_u64(ret: SyscallRet) -> Result<u64> {
+    to_result_with(ret, |value| value as u64)
+}
+
+/// Convert a syscall result to a Result<Pid>.
+#[inline(always)]
+pub fn to_result_pid(ret: SyscallRet) -> Result<Pid> {
+    to_result_with(ret, |value| value as Pid)
+}
+
+/// Convert a syscall result to a Result<Tid>.
+#[inline(always)]
+pub fn to_result_tid(ret: SyscallRet) -> Result<Tid> {
+    to_result_with(ret, |value| value as Tid)
+}
+
+/// Convert a syscall result to a Result<Uid>.
+#[inline(always)]
+pub fn to_result_uid(ret: SyscallRet) -> Result<Uid> {
+    to_result_with(ret, |value| value as Uid)
+}
+
+/// Convert a syscall result to a Result<Gid>.
+#[inline(always)]
+pub fn to_result_gid(ret: SyscallRet) -> Result<Gid> {
+    to_result_with(ret, |value| value as Gid)
 }
 
 /// Raw syscall result

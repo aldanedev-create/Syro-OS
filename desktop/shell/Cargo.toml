@@ -16,8 +16,6 @@ cargo-xtask = { path = "../../tools/xtask" }
 
 [dependencies]
 # Core dependencies
-core = { version = "0.0", package = "core" }
-alloc = { version = "0.0", package = "alloc" }
 
 # ABI and syscall
 syro-abi = { path = "../../abi/syro-abi", default-features = false }
@@ -42,7 +40,6 @@ toml = { version = "0.8" }
 
 # Image loading
 tinybmp = { version = "0.4", default-features = false }
-tinytga = { version = "0.6", default-features = false }
 
 [features]
 default = []

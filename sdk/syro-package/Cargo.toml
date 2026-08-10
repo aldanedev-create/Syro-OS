@@ -20,8 +20,6 @@ rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
 # Core dependencies
-core = { version = "0.0", package = "core" }
-alloc = { version = "0.0", package = "alloc" }
 
 # ABI and syscall
 syro-abi = { path = "../../abi/syro-abi", default-features = false }
@@ -52,7 +50,7 @@ flate2 = { version = "1.0", default-features = false, features = ["alloc"] }
 [features]
 default = ["alloc"]
 alloc = ["dep:alloc", "flate2/alloc"]
-debug = ["log"]
+debug = []
 
 [profile.release]
 opt-level = 3

@@ -2,6 +2,7 @@
 
 use crate::{StdResult, StdError};
 use alloc::boxed::Box;
+use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use core::ptr;
 use core::sync::atomic::{AtomicUsize, Ordering};
@@ -97,7 +98,7 @@ impl ThreadHandle {
         // Wait for the thread to exit
         while self.is_alive() {
             user::thread_yield()
-                .map_err(|e| e.into())?;
+                .map_err(|e| StdError::from(e.code()))?;
         }
         Ok(())
     }
@@ -161,12 +162,12 @@ impl ThreadBuilder {
         F: FnOnce() + Send + 'static,
     {
         let arg = Box::new(f) as ThreadFn;
-        let arg_ptr = Box::into_raw(arg) as usize;
+        let arg_ptr = Box::into_raw(arg) as *mut usize as usize;
 
         // Spawn the thread using system call
         let entry = thread_entry as usize;
         let tid = user::thread_create(entry, arg_ptr)
-            .map_err(|e| e.into())?;
+            .map_err(|e| StdError::from(e.code()))?;
 
         Ok(ThreadHandle {
             id: tid,

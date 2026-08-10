@@ -1,0 +1,16 @@
+[package]
+name = "syro-assets-core"
+version = "0.1.0"
+edition = "2024"
+authors = ["Syro OS Contributors"]
+description = "Shared no_std asset identifiers and theme primitives for Syro OS"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/aldanedev-create/Syro-Os-SC-"
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = []
+
+[dependencies]

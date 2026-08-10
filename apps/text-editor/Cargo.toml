@@ -16,8 +16,6 @@ cargo-xtask = { path = "../../tools/xtask" }
 
 [dependencies]
 # Core dependencies
-core = { version = "0.0", package = "core" }
-alloc = { version = "0.0", package = "alloc" }
 
 # ABI and syscall
 syro-abi = { path = "../../abi/syro-abi", default-features = false }
@@ -39,8 +37,8 @@ log = { version = "0.4", default-features = false }
 
 [features]
 default = ["alloc"]
-alloc = ["dep:alloc"]
-debug = ["log"]
+alloc = []
+debug = []
 
 [profile.release]
 opt-level = 3

@@ -275,8 +275,19 @@ pub fn cmd_cp(args: &[String]) -> i32 {
         }
     };
 
-    // TODO: Implement file copy
-    log::debug!("Copy {} to {}", src_resolved, dst_resolved);
+    let contents = match syro_std::fs::read_to_string(&src_resolved) {
+        Ok(contents) => contents,
+        Err(e) => {
+            log::error!("Failed to read source: {:?}", e);
+            return 1;
+        }
+    };
+
+    if let Err(e) = syro_std::fs::write_string(&dst_resolved, &contents) {
+        log::error!("Failed to write destination: {:?}", e);
+        return 1;
+    }
+
     0
 }
 
@@ -306,8 +317,11 @@ pub fn cmd_mv(args: &[String]) -> i32 {
         }
     };
 
-    // TODO: Implement file move
-    log::debug!("Move {} to {}", src_resolved, dst_resolved);
+    if let Err(e) = syro_std::fs::rename(&src_resolved, &dst_resolved) {
+        log::error!("Failed to move file: {:?}", e);
+        return 1;
+    }
+
     0
 }
 
@@ -327,8 +341,42 @@ pub fn cmd_cat(args: &[String]) -> i32 {
             }
         };
 
-        // TODO: Implement file read and display
-        log::debug!("Display file: {}", resolved);
+        if !fs::fs().exists(&resolved) {
+            log::error!("File not found: {}", resolved);
+            return 1;
+        }
+
+        let fd = match fs::fs().open(&resolved, syro_abi::OpenFlags::READ) {
+            Ok(fd) => fd,
+            Err(e) => {
+                log::error!("Failed to open file: {:?}", e);
+                return 1;
+            }
+        };
+
+        let mut buffer = [0u8; 4096];
+        let mut total = 0usize;
+        loop {
+            match fs::fs().read(fd, &mut buffer) {
+                Ok(0) => break,
+                Ok(n) => {
+                    let chunk = &buffer[..n];
+                    print!("{}", core::str::from_utf8(chunk).unwrap_or("<binary>"));
+                    total += n;
+                }
+                Err(e) => {
+                    log::error!("Failed to read file: {:?}", e);
+                    let _ = fs::fs().close(fd);
+                    return 1;
+                }
+            }
+        }
+
+        if total > 0 {
+            println!();
+        }
+
+        let _ = fs::fs().close(fd);
     }
 
     0
@@ -350,8 +398,18 @@ pub fn cmd_touch(args: &[String]) -> i32 {
             }
         };
 
-        // TODO: Implement touch (create empty file or update timestamp)
-        log::debug!("Touch: {}", resolved);
+        if fs::fs().exists(&resolved) {
+            continue;
+        }
+
+        let fd = match fs::fs().open(&resolved, syro_abi::OpenFlags::WRITE | syro_abi::OpenFlags::CREATE | syro_abi::OpenFlags::TRUNCATE) {
+            Ok(fd) => fd,
+            Err(e) => {
+                log::error!("Failed to create file: {:?}", e);
+                return 1;
+            }
+        };
+        let _ = fs::fs().close(fd);
     }
 
     0

@@ -5,8 +5,8 @@
 
 use crate::{
     numbers::SyscallNumber,
-    syscall::{self, syscall0, syscall1, syscall2, syscall3, syscall4},
-    to_result, to_result_with,
+    syscall::{self, syscall0, syscall1, syscall2, syscall3, syscall4, syscall5, syscall6},
+    to_result, to_result_with, to_result_i32, to_result_pid, to_result_tid, to_result_u64, to_result_uid, to_result_gid, to_result_unit, to_result_usize,
     Pid, Tid, Uid, Gid, ProcessPriority, ProcessState,
     OpenFlags, FileStat, ProcessInfo, SystemInfo,
     SocketAddress, AddressFamily, SocketType,
@@ -23,19 +23,19 @@ use alloc::vec::Vec;
 /// Get the current process ID
 pub fn getpid() -> crate::Result<Pid> {
     let ret = syscall0(SyscallNumber::ProcessGetPid);
-    to_result(ret)
+    to_result_pid(ret)
 }
 
 /// Get the current thread ID
 pub fn gettid() -> crate::Result<Tid> {
     let ret = syscall0(SyscallNumber::ProcessGetTid);
-    to_result(ret)
+    to_result_tid(ret)
 }
 
 /// Get the parent process ID
 pub fn getppid() -> crate::Result<Pid> {
     let ret = syscall0(SyscallNumber::GetPpid);
-    to_result(ret)
+    to_result_pid(ret)
 }
 
 /// Exit the current process
@@ -47,13 +47,13 @@ pub fn exit(code: i32) -> ! {
 /// Yield the CPU
 pub fn yield_now() -> crate::Result<()> {
     let ret = syscall0(SyscallNumber::ProcessYield);
-    to_result(ret).map(|_| ())
+    to_result_unit(ret)
 }
 
 /// Sleep for a number of milliseconds
 pub fn sleep(ms: u64) -> crate::Result<()> {
     let ret = syscall1(SyscallNumber::ProcessSleep, ms as usize);
-    to_result(ret).map(|_| ())
+    to_result_unit(ret)
 }
 
 /// Set the process priority
@@ -70,7 +70,7 @@ pub fn set_priority(pid: Pid, priority: ProcessPriority) -> crate::Result<()> {
 pub fn get_info(pid: Pid) -> crate::Result<ProcessInfo> {
     let ret = syscall1(SyscallNumber::ProcessInfo, pid as usize);
     // TODO: Parse process info from return value
-    to_result(ret).map(|_| ProcessInfo::default())
+    to_result_with(ret, |_| ProcessInfo::default())
 }
 
 // ============================================================================
@@ -80,7 +80,7 @@ pub fn get_info(pid: Pid) -> crate::Result<ProcessInfo> {
 /// Create a new thread
 pub fn thread_create(entry: usize, arg: usize) -> crate::Result<Tid> {
     let ret = syscall2(SyscallNumber::ThreadCreate, entry, arg);
-    to_result(ret)
+    to_result_tid(ret)
 }
 
 /// Exit the current thread
@@ -92,19 +92,19 @@ pub fn thread_exit(code: i32) -> ! {
 /// Join a thread
 pub fn thread_join(tid: Tid) -> crate::Result<i32> {
     let ret = syscall1(SyscallNumber::ThreadJoin, tid as usize);
-    to_result(ret)
+    to_result_i32(ret)
 }
 
 /// Yield the current thread
 pub fn thread_yield() -> crate::Result<()> {
     let ret = syscall0(SyscallNumber::ThreadYield);
-    to_result(ret).map(|_| ())
+    to_result_unit(ret)
 }
 
 /// Sleep the current thread
 pub fn thread_sleep(ms: u64) -> crate::Result<()> {
     let ret = syscall1(SyscallNumber::ThreadSleep, ms as usize);
-    to_result(ret).map(|_| ())
+    to_result_unit(ret)
 }
 
 // ============================================================================
@@ -122,7 +122,7 @@ pub fn mmap(addr: u64, len: usize, prot: u32, flags: u32, fd: i32, offset: u64) 
         fd as usize,
         offset as usize,
     );
-    to_result(ret)
+    to_result_u64(ret)
 }
 
 /// Unmap memory
@@ -140,7 +140,7 @@ pub fn mprotect(addr: u64, len: usize, prot: u32) -> crate::Result<()> {
 /// Allocate memory
 pub fn malloc(size: usize) -> crate::Result<u64> {
     let ret = syscall1(SyscallNumber::MemoryAlloc, size);
-    to_result(ret)
+    to_result_u64(ret)
 }
 
 /// Free memory
@@ -152,7 +152,7 @@ pub fn free(addr: u64, size: usize) -> crate::Result<()> {
 /// Create shared memory
 pub fn shm_create(size: usize) -> crate::Result<u64> {
     let ret = syscall1(SyscallNumber::MemorySharedCreate, size);
-    to_result(ret)
+    to_result_u64(ret)
 }
 
 /// Map shared memory
@@ -174,8 +174,8 @@ pub fn shm_unmap(addr: u64) -> crate::Result<()> {
 /// Open a file
 pub fn open(path: &str, flags: OpenFlags) -> crate::Result<i32> {
     let path_ptr = path.as_ptr() as usize;
-    let ret = syscall2(SyscallNumber::FileOpen, path_ptr, flags.bits as usize);
-    to_result(ret)
+    let ret = syscall2(SyscallNumber::FileOpen, path_ptr, flags.bits() as usize);
+    to_result_i32(ret)
 }
 
 /// Close a file descriptor
@@ -214,14 +214,14 @@ pub fn seek(fd: i32, offset: i64, whence: u32) -> crate::Result<u64> {
         offset as usize,
         whence as usize,
     );
-    to_result(ret)
+    to_result_u64(ret)
 }
 
 /// Get file statistics
 pub fn stat(fd: i32) -> crate::Result<FileStat> {
     let ret = syscall1(SyscallNumber::FileStat, fd as usize);
     // TODO: Parse file stat from return value
-    to_result(ret).map(|_| FileStat::default())
+    to_result_with(ret, |_| FileStat::default())
 }
 
 /// Truncate a file
@@ -270,7 +270,7 @@ pub fn read_dir(path: &str) -> crate::Result<Vec<String>> {
     let path_ptr = path.as_ptr() as usize;
     let ret = syscall1(SyscallNumber::FileReadDir, path_ptr);
     // TODO: Parse directory entries from return value
-    to_result(ret).map(|_| Vec::new())
+    to_result_with(ret, |_| Vec::new())
 }
 
 /// Change file permissions
@@ -317,7 +317,7 @@ pub fn unmount(target: &str) -> crate::Result<()> {
 pub fn channel_create(name: &str) -> crate::Result<u64> {
     let name_ptr = name.as_ptr() as usize;
     let ret = syscall1(SyscallNumber::IpcChannelCreate, name_ptr);
-    to_result(ret)
+    to_result_u64(ret)
 }
 
 /// Destroy a channel
@@ -352,7 +352,7 @@ pub fn channel_receive(id: u64, buffer: &mut [u8]) -> crate::Result<usize> {
 pub fn port_create(name: &str) -> crate::Result<u64> {
     let name_ptr = name.as_ptr() as usize;
     let ret = syscall1(SyscallNumber::IpcPortCreate, name_ptr);
-    to_result(ret)
+    to_result_u64(ret)
 }
 
 /// Destroy a port
@@ -401,7 +401,7 @@ pub fn socket(family: AddressFamily, sock_type: SocketType) -> crate::Result<i32
         sock_type as usize,
         0,
     );
-    to_result(ret)
+    to_result_i32(ret)
 }
 
 /// Bind a socket to an address
@@ -427,7 +427,7 @@ pub fn listen(fd: i32, backlog: u32) -> crate::Result<()> {
 /// Accept a connection
 pub fn accept(fd: i32) -> crate::Result<i32> {
     let ret = syscall1(SyscallNumber::NetAccept, fd as usize);
-    to_result(ret)
+    to_result_i32(ret)
 }
 
 /// Send data on a socket
@@ -473,7 +473,7 @@ pub fn receive_from(fd: i32, buffer: &mut [u8]) -> crate::Result<(usize, SocketA
         buffer.as_mut_ptr() as usize,
     );
     // TODO: Parse address from return value
-    to_result(ret).map(|v| (v, SocketAddress::any(0)))
+    to_result_with(ret, |v| (v, SocketAddress::any(0)))
 }
 
 /// Close a socket
@@ -509,7 +509,7 @@ pub fn audit_emit(message: &str) -> crate::Result<()> {
 pub fn get_security_context() -> crate::Result<SecurityContext> {
     let ret = syscall0(SyscallNumber::SecurityGetContext);
     // TODO: Parse context from return value
-    to_result(ret).map(|_| SecurityContext::new(0, 0, 0))
+    to_result_with(ret, |_| SecurityContext::new(0, 0, 0))
 }
 
 /// Set the security context
@@ -526,7 +526,7 @@ pub fn set_security_context(context: &SecurityContext) -> crate::Result<()> {
 /// Get the current time (in nanoseconds)
 pub fn clock_get(clock_id: u32) -> crate::Result<u64> {
     let ret = syscall1(SyscallNumber::TimeClockGet, clock_id as usize);
-    to_result(ret)
+    to_result_u64(ret)
 }
 
 /// Sleep for a number of seconds and nanoseconds
@@ -538,7 +538,7 @@ pub fn time_sleep(sec: u64, nsec: u64) -> crate::Result<()> {
 /// Create a timer
 pub fn timer_create(clock_id: u32) -> crate::Result<u64> {
     let ret = syscall1(SyscallNumber::TimeTimerCreate, clock_id as usize);
-    to_result(ret)
+    to_result_u64(ret)
 }
 
 /// Set a timer
@@ -567,13 +567,13 @@ pub fn timer_delete(id: u64) -> crate::Result<()> {
 pub fn sysinfo() -> crate::Result<SystemInfo> {
     let ret = syscall0(SyscallNumber::SystemInfo);
     // TODO: Parse system info from return value
-    to_result(ret).map(|_| SystemInfo::default())
+    to_result_with(ret, |_| SystemInfo::default())
 }
 
 /// Get system uptime (in seconds)
 pub fn uptime() -> crate::Result<u64> {
     let ret = syscall0(SyscallNumber::SystemUptime);
-    to_result(ret)
+    to_result_u64(ret)
 }
 
 /// Reboot the system
@@ -598,7 +598,7 @@ pub fn shutdown() -> crate::Result<!> {
 pub fn device_open(path: &str, flags: u32) -> crate::Result<i32> {
     let path_ptr = path.as_ptr() as usize;
     let ret = syscall2(SyscallNumber::DeviceOpen, path_ptr, flags as usize);
-    to_result(ret)
+    to_result_i32(ret)
 }
 
 /// Close a device
@@ -679,7 +679,7 @@ pub fn exec(path: &str, argv: &[*mut u8], envp: &[*mut u8]) -> crate::Result<!> 
 /// Fork a process
 pub fn fork() -> crate::Result<Pid> {
     let ret = syscall0(SyscallNumber::Fork);
-    to_result(ret)
+    to_result_pid(ret)
 }
 
 /// Clone a process
@@ -692,7 +692,7 @@ pub fn clone(flags: u32, stack: usize, ptid: usize, tls: usize, ctid: usize) -> 
         tls,
         ctid,
     );
-    to_result(ret)
+    to_result_pid(ret)
 }
 
 /// Wait for a process
@@ -703,19 +703,19 @@ pub fn wait_pid(pid: Pid, status: &mut i32, options: u32) -> crate::Result<Pid> 
         status as *mut i32 as usize,
         options as usize,
     );
-    to_result(ret)
+    to_result_pid(ret)
 }
 
 /// Get user ID
 pub fn getuid() -> crate::Result<Uid> {
     let ret = syscall0(SyscallNumber::GetUid);
-    to_result(ret)
+    to_result_uid(ret)
 }
 
 /// Get group ID
 pub fn getgid() -> crate::Result<Gid> {
     let ret = syscall0(SyscallNumber::GetGid);
-    to_result(ret)
+    to_result_gid(ret)
 }
 
 /// Set user ID

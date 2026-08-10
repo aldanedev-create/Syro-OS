@@ -21,7 +21,7 @@ syro-std = { path = "../../runtime/libstd-port", default-features = false }
 [features]
 default = ["alloc"]
 alloc = []
-debug = ["log/max_level_debug"]
+debug = []
 
 [lints]
 workspace = true

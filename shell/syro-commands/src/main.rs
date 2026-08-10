@@ -106,8 +106,7 @@ impl CommandRegistry {
     }
 }
 
-/// Global command registry
-static COMMANDS: CommandRegistry = {
+fn build_registry() -> CommandRegistry {
     let mut registry = CommandRegistry::new();
 
     // Filesystem commands
@@ -159,11 +158,12 @@ static COMMANDS: CommandRegistry = {
     registry.alias("la", "ls");
 
     registry
-};
+}
 
 /// Command execution entry point
 pub fn execute_command(name: &str, args: &[String]) -> i32 {
-    COMMANDS.execute(name, args)
+    let commands = build_registry();
+    commands.execute(name, args)
 }
 
 /// Main entry point

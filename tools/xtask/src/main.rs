@@ -497,12 +497,39 @@ fn cmd_image(output: Option<&Path>, bootloader: &str, debug: bool, release: bool
         fs::remove_dir_all(&staging).context("Failed to clear generated EFI staging directory")?;
     }
     fs::create_dir_all(staging.join("EFI").join("BOOT"))?;
-    fs::create_dir_all(staging.join("system").join("share").join("syro-assets"))?;
+    fs::create_dir_all(staging.join("system").join("share").join("assets"))?;
+    fs::create_dir_all(staging.join("system").join("share").join("assets").join("icons"))?;
+    fs::create_dir_all(staging.join("system").join("share").join("assets").join("wallpapers"))?;
+    fs::create_dir_all(staging.join("system").join("share").join("assets").join("themes"))?;
     fs::create_dir_all(staging.join("system").join("share").join("locale"))?;
     fs::copy(&loader, staging.join("EFI").join("BOOT").join("BOOTX64.EFI"))?;
-    copy_tree(Path::new("assets"), &staging.join("system").join("share").join("syro-assets"))?;
-    let translations = Path::new("assets").join("translations");
-    copy_tree(&translations, &staging.join("system").join("share").join("locale"))?;
+
+    for icon in Path::new("assets").join("icons").read_dir().context("Failed to read icons directory")? {
+        let icon = icon?;
+        let path = icon.path();
+        if path.is_file() {
+            let destination = staging.join("system").join("share").join("assets").join("icons").join(path.file_name().unwrap());
+            fs::copy(&path, destination)?;
+        }
+    }
+    for wallpaper in Path::new("assets").join("wallpapers").read_dir().context("Failed to read wallpapers directory")? {
+        let wallpaper = wallpaper?;
+        let path = wallpaper.path();
+        if path.is_file() {
+            let destination = staging.join("system").join("share").join("assets").join("wallpapers").join(path.file_name().unwrap());
+            fs::copy(&path, destination)?;
+        }
+    }
+    for theme in Path::new("assets").join("themes").read_dir().context("Failed to read themes directory")? {
+        let theme = theme?;
+        let path = theme.path();
+        if path.is_file() && path.extension().and_then(|ext| ext.to_str()) == Some("toml") {
+            let destination = staging.join("system").join("share").join("assets").join("themes").join(path.file_name().unwrap());
+            fs::copy(&path, destination)?;
+        }
+    }
+
+    copy_tree(Path::new("assets").join("translations"), &staging.join("system").join("share").join("locale"))?;
 
     if let Some(parent) = output_path.parent() {
         fs::create_dir_all(parent)?;

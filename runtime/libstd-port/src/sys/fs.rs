@@ -85,37 +85,37 @@ impl FileType {
 /// Open a file
 pub fn open(path: &str, flags: OpenFlags) -> StdResult<i32> {
     user::open(path, flags)
-        .map_err(|e| e.into())
+        .map_err(|e| StdError::from(e.code()))
 }
 
 /// Close a file
 pub fn close(fd: i32) -> StdResult<()> {
     user::close(fd)
-        .map_err(|e| e.into())
+        .map_err(|e| StdError::from(e.code()))
 }
 
 /// Read from a file
 pub fn read(fd: i32, buffer: &mut [u8]) -> StdResult<usize> {
     user::read(fd, buffer)
-        .map_err(|e| e.into())
+        .map_err(|e| StdError::from(e.code()))
 }
 
 /// Write to a file
 pub fn write(fd: i32, buffer: &[u8]) -> StdResult<usize> {
     user::write(fd, buffer)
-        .map_err(|e| e.into())
+        .map_err(|e| StdError::from(e.code()))
 }
 
 /// Seek in a file
 pub fn seek(fd: i32, offset: i64, whence: u32) -> StdResult<u64> {
     user::seek(fd, offset, whence)
-        .map_err(|e| e.into())
+        .map_err(|e| StdError::from(e.code()))
 }
 
 /// Get file metadata
 pub fn stat(fd: i32) -> StdResult<FileMetadata> {
     let stat = user::stat(fd)
-        .map_err(|e| e.into())?;
+        .map_err(|e| StdError::from(e.code()))?;
 
     Ok(FileMetadata {
         size: stat.size,
@@ -135,55 +135,55 @@ pub fn stat(fd: i32) -> StdResult<FileMetadata> {
 /// Truncate a file
 pub fn truncate(fd: i32, size: u64) -> StdResult<()> {
     user::truncate(fd, size)
-        .map_err(|e| e.into())
+        .map_err(|e| StdError::from(e.code()))
 }
 
 /// Sync a file
 pub fn sync(fd: i32) -> StdResult<()> {
     user::sync(fd)
-        .map_err(|e| e.into())
+        .map_err(|e| StdError::from(e.code()))
 }
 
 /// Create a directory
 pub fn mkdir(path: &str, mode: u32) -> StdResult<()> {
     user::mkdir(path, mode)
-        .map_err(|e| e.into())
+        .map_err(|e| StdError::from(e.code()))
 }
 
 /// Remove a directory
 pub fn rmdir(path: &str) -> StdResult<()> {
     user::rmdir(path)
-        .map_err(|e| e.into())
+        .map_err(|e| StdError::from(e.code()))
 }
 
 /// Unlink a file
 pub fn unlink(path: &str) -> StdResult<()> {
     user::unlink(path)
-        .map_err(|e| e.into())
+        .map_err(|e| StdError::from(e.code()))
 }
 
 /// Rename a file
 pub fn rename(old_path: &str, new_path: &str) -> StdResult<()> {
     user::rename(old_path, new_path)
-        .map_err(|e| e.into())
+        .map_err(|e| StdError::from(e.code()))
 }
 
 /// Read directory entries
 pub fn read_dir(path: &str) -> StdResult<Vec<String>> {
     user::read_dir(path)
-        .map_err(|e| e.into())
+        .map_err(|e| StdError::from(e.code()))
 }
 
 /// Change file permissions
 pub fn chmod(path: &str, mode: u32) -> StdResult<()> {
     user::chmod(path, mode)
-        .map_err(|e| e.into())
+        .map_err(|e| StdError::from(e.code()))
 }
 
 /// Change file ownership
 pub fn chown(path: &str, owner: u32, group: u32) -> StdResult<()> {
     user::chown(path, owner, group)
-        .map_err(|e| e.into())
+        .map_err(|e| StdError::from(e.code()))
 }
 
 /// Check if a file exists
@@ -204,8 +204,7 @@ pub fn read_to_string(path: &str) -> StdResult<String> {
     let metadata = stat(fd)?;
     let size = metadata.size as usize;
 
-    let mut buffer = Vec::with_capacity(size);
-    unsafe { buffer.set_len(size); }
+    let mut buffer = vec![0u8; size];
 
     let bytes_read = read(fd, &mut buffer)?;
     close(fd)?;
@@ -214,8 +213,7 @@ pub fn read_to_string(path: &str) -> StdResult<String> {
         buffer.truncate(bytes_read);
     }
 
-    String::from_utf8(buffer)
-        .map_err(|_| StdError::InvalidData)
+    Ok(String::from_utf8_lossy(&buffer).into_owned())
 }
 
 /// Write a string to a file

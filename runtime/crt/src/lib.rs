@@ -3,18 +3,63 @@
 //! This module provides malloc, free, calloc, realloc, and related
 //! functions for C compatibility.
 
-use core::alloc::Layout;
+use core::alloc::{GlobalAlloc, Layout};
+use core::cell::UnsafeCell;
 use core::ptr;
-use core::mem;
 use core::sync::atomic::{AtomicUsize, Ordering};
+use spin::Mutex;
 
-use linked_list_allocator::LockedHeap;
+pub static mut __argc: i32 = 0;
+pub static mut __argv: *mut *mut i8 = core::ptr::null_mut();
+pub static mut __envp: *mut *mut i8 = core::ptr::null_mut();
 
-use crate::CrtError;
+const HEAP_SIZE: usize = 64 * 1024 * 1024; // 64 MB
+static HEAP: Mutex<UnsafeCell<[u8; HEAP_SIZE]>> = Mutex::new(UnsafeCell::new([0; HEAP_SIZE]));
+static HEAP_OFFSET: AtomicUsize = AtomicUsize::new(0);
+
+struct BumpAllocator;
+
+unsafe impl GlobalAlloc for BumpAllocator {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        if layout.size() == 0 {
+            return ptr::null_mut();
+        }
+
+        let align = layout.align().max(1);
+        let size = layout.size();
+        let mut offset = HEAP_OFFSET.load(Ordering::Relaxed);
+
+        loop {
+            let aligned_offset = (offset + align - 1) & !(align - 1);
+            let new_offset = aligned_offset + size;
+
+            if new_offset > HEAP_SIZE {
+                return ptr::null_mut();
+            }
+
+            match HEAP_OFFSET.compare_exchange_weak(
+                offset,
+                new_offset,
+                Ordering::AcqRel,
+                Ordering::Relaxed,
+            ) {
+                Ok(_) => {
+                    let heap = HEAP.lock();
+                    return unsafe { (*heap.get()).as_mut_ptr().add(aligned_offset) };
+                }
+                Err(next) => offset = next,
+            }
+        }
+    }
+
+    unsafe fn dealloc(&self, _ptr: *mut u8, _layout: Layout) {
+        // The bump allocator does not support freeing individual allocations.
+    }
+}
 
 /// Global heap allocator
 #[global_allocator]
-static HEAP_ALLOCATOR: LockedHeap = LockedHeap::empty();
+static HEAP_ALLOCATOR: BumpAllocator = BumpAllocator;
 
 /// Heap statistics
 #[derive(Debug, Clone, Copy, Default)]
@@ -34,26 +79,31 @@ pub struct HeapStats {
 }
 
 /// Global heap statistics
-static HEAP_STATS: HeapStats = HeapStats {
+static HEAP_STATS: Mutex<HeapStats> = Mutex::new(HeapStats {
     allocated: 0,
     freed: 0,
     used: 0,
-    total: 0,
+    total: HEAP_SIZE,
     allocations: 0,
     deallocations: 0,
-};
+});
 
 /// Initialize the heap allocator
 pub fn init() {
-    unsafe {
-        // Use a fixed heap size for now
-        const HEAP_SIZE: usize = 64 * 1024 * 1024; // 64 MB
-        static mut HEAP: [u8; HEAP_SIZE] = [0; HEAP_SIZE];
+    HEAP_OFFSET.store(0, Ordering::Relaxed);
 
-        HEAP_ALLOCATOR.lock().init(HEAP.as_mut_ptr(), HEAP_SIZE);
-    }
-
+    #[cfg(feature = "debug")]
     log::debug!("Heap allocator initialized");
+}
+
+/// Initialize the CRT.
+pub fn crt_init() {
+    init();
+}
+
+/// Finalize the CRT.
+pub fn crt_fini() {
+    fini();
 }
 
 /// Finalize the heap allocator
@@ -62,7 +112,7 @@ pub fn fini() {
 }
 
 /// Allocate memory (malloc)
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn malloc(size: usize) -> *mut u8 {
     if size == 0 {
         return ptr::null_mut();
@@ -73,21 +123,22 @@ pub unsafe extern "C" fn malloc(size: usize) -> *mut u8 {
         Err(_) => return ptr::null_mut(),
     };
 
-    let ptr = HEAP_ALLOCATOR.alloc(layout);
+    let ptr = unsafe { HEAP_ALLOCATOR.alloc(layout) };
     if ptr.is_null() {
         return ptr::null_mut();
     }
 
     // Update statistics
-    HEAP_STATS.allocated += size;
-    HEAP_STATS.used += size;
-    HEAP_STATS.allocations += 1;
+    let mut stats = HEAP_STATS.lock();
+    stats.allocated += size;
+    stats.used += size;
+    stats.allocations += 1;
 
     ptr
 }
 
 /// Free memory (free)
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn free(ptr: *mut u8) {
     if ptr.is_null() {
         return;
@@ -102,16 +153,19 @@ pub unsafe extern "C" fn free(ptr: *mut u8) {
         Err(_) => return,
     };
 
-    HEAP_ALLOCATOR.dealloc(ptr, layout);
+    unsafe {
+        HEAP_ALLOCATOR.dealloc(ptr, layout);
+    }
 
     // Update statistics
-    HEAP_STATS.freed += size;
-    HEAP_STATS.used -= size;
-    HEAP_STATS.deallocations += 1;
+    let mut stats = HEAP_STATS.lock();
+    stats.freed += size;
+    stats.used -= size;
+    stats.deallocations += 1;
 }
 
 /// Allocate and zero memory (calloc)
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn calloc(count: usize, size: usize) -> *mut u8 {
     if count == 0 || size == 0 {
         return ptr::null_mut();
@@ -129,7 +183,7 @@ pub unsafe extern "C" fn calloc(count: usize, size: usize) -> *mut u8 {
 }
 
 /// Reallocate memory (realloc)
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn realloc(ptr: *mut u8, new_size: usize) -> *mut u8 {
     if new_size == 0 {
         free(ptr);
@@ -157,7 +211,7 @@ pub unsafe extern "C" fn realloc(ptr: *mut u8, new_size: usize) -> *mut u8 {
 }
 
 /// Allocate aligned memory (aligned_alloc)
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn aligned_alloc(alignment: usize, size: usize) -> *mut u8 {
     if size == 0 || alignment == 0 {
         return ptr::null_mut();
@@ -173,28 +227,29 @@ pub unsafe extern "C" fn aligned_alloc(alignment: usize, size: usize) -> *mut u8
         Err(_) => return ptr::null_mut(),
     };
 
-    let ptr = HEAP_ALLOCATOR.alloc(layout);
+    let ptr = unsafe { HEAP_ALLOCATOR.alloc(layout) };
     if ptr.is_null() {
         return ptr::null_mut();
     }
 
     // Update statistics
-    HEAP_STATS.allocated += size;
-    HEAP_STATS.used += size;
-    HEAP_STATS.allocations += 1;
+    let mut stats = HEAP_STATS.lock();
+    stats.allocated += size;
+    stats.used += size;
+    stats.allocations += 1;
 
     ptr
 }
 
 /// Memory alignment helper
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn memalign(alignment: usize, size: usize) -> *mut u8 {
     aligned_alloc(alignment, size)
 }
 
 /// Get heap statistics
 pub fn heap_stats() -> HeapStats {
-    HEAP_STATS
+    *HEAP_STATS.lock()
 }
 
 /// Allocate zeroed memory (Rust-style)

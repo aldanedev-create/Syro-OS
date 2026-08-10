@@ -14,6 +14,7 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicBool, Ordering};
+use syro_std::fs as std_fs;
 
 /// File mode (open flags)
 #[derive(Debug, Clone, Copy)]
@@ -251,13 +252,18 @@ impl File {
     /// Open a file
     pub fn open(path: &str, mode: FileMode) -> FsResult<Self> {
         let resolved = path::expand_home(path);
-        
-        // TODO: Implement using syro-std
-        log::debug!("Opening file: {} with mode {:?}", resolved, mode);
-        
-        // For now, simulate opening
+        let flags = if mode.can_write() {
+            if mode.can_read() {
+                syro_abi::OpenFlags::READ_WRITE
+            } else {
+                syro_abi::OpenFlags::WRITE
+            }
+        } else {
+            syro_abi::OpenFlags::READ
+        };
+        let fd = std_fs::open(&resolved, flags).map_err(|_| FsError::IoError)?;
         Ok(Self {
-            fd: 1,
+            fd,
             path: resolved,
             mode,
             open: AtomicBool::new(true),
@@ -276,9 +282,11 @@ impl File {
             return Err(FsError::IoError);
         }
 
-        // TODO: Implement using syro-std
-        log::debug!("Reading file: {}", self.path);
-        Ok(Vec::new())
+        let metadata = std_fs::stat(self.fd).map_err(|_| FsError::IoError)?;
+        let mut buffer = vec![0u8; metadata.size as usize];
+        let bytes_read = std_fs::read(self.fd, &mut buffer).map_err(|_| FsError::IoError)?;
+        buffer.truncate(bytes_read);
+        Ok(buffer)
     }
 
     /// Read the file as a string
@@ -297,9 +305,8 @@ impl File {
             return Err(FsError::PermissionDenied);
         }
 
-        // TODO: Implement using syro-std
-        log::debug!("Writing to file: {} ({} bytes)", self.path, data.len());
-        Ok(data.len())
+        let bytes_written = std_fs::write(self.fd, data).map_err(|_| FsError::IoError)?;
+        Ok(bytes_written)
     }
 
     /// Write a string to the file
@@ -313,7 +320,6 @@ impl File {
             return Err(FsError::IoError);
         }
 
-        // TODO: Implement flush
         Ok(())
     }
 
@@ -323,6 +329,7 @@ impl File {
             return Ok(());
         }
 
+        std_fs::close(self.fd).map_err(|_| FsError::IoError)?;
         self.open.store(false, Ordering::Release);
         log::debug!("Closed file: {}", self.path);
         Ok(())

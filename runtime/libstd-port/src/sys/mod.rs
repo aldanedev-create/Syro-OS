@@ -4,6 +4,7 @@ pub mod fs;
 pub mod net;
 pub mod thread;
 
+use alloc::string::ToString;
 use core::sync::atomic::{AtomicBool, Ordering};
 
 /// System module initialization state

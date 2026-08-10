@@ -16,8 +16,9 @@
 #![feature(panic_info_message)]
 #![feature(asm_const)]
 #![deny(missing_docs)]
-#![deny(unsafe_code)]
+#![allow(unsafe_code)]
 
+#[macro_use]
 extern crate alloc;
 
 use core::ptr;

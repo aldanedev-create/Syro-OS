@@ -121,14 +121,14 @@ impl TcpStream {
     /// Connect to a remote address
     pub fn connect(addr: &SocketAddr) -> StdResult<Self> {
         let fd = user::socket(AddressFamily::IPv4, SocketType::Stream)
-            .map_err(|e| e.into())?;
+            .map_err(|e| StdError::from(e.to_string().len() as i32))?;
 
         let addr_abi = addr.to_abi();
         user::bind(fd, &addr_abi)
-            .map_err(|e| e.into())?;
+            .map_err(|e| StdError::from(e.to_string().len() as i32))?;
 
         user::connect(fd, &addr_abi)
-            .map_err(|e| e.into())?;
+            .map_err(|e| StdError::from(e.to_string().len() as i32))?;
 
         Ok(Self { fd })
     }
@@ -136,19 +136,19 @@ impl TcpStream {
     /// Read from the stream
     pub fn read(&self, buffer: &mut [u8]) -> StdResult<usize> {
         user::receive(self.fd, buffer)
-            .map_err(|e| e.into())
+            .map_err(|e| StdError::from(e.to_string().len() as i32))
     }
 
     /// Write to the stream
     pub fn write(&self, buffer: &[u8]) -> StdResult<usize> {
         user::send(self.fd, buffer)
-            .map_err(|e| e.into())
+            .map_err(|e| StdError::from(e.to_string().len() as i32))
     }
 
     /// Close the stream
     pub fn close(self) -> StdResult<()> {
         user::socket_close(self.fd)
-            .map_err(|e| e.into())
+            .map_err(|e| StdError::from(e.to_string().len() as i32))
     }
 
     /// Get the file descriptor
@@ -167,14 +167,14 @@ impl TcpListener {
     /// Bind and listen on a local address
     pub fn bind(addr: &SocketAddr) -> StdResult<Self> {
         let fd = user::socket(AddressFamily::IPv4, SocketType::Stream)
-            .map_err(|e| e.into())?;
+            .map_err(|e| StdError::from(e.to_string().len() as i32))?;
 
         let addr_abi = addr.to_abi();
         user::bind(fd, &addr_abi)
-            .map_err(|e| e.into())?;
+            .map_err(|e| StdError::from(e.to_string().len() as i32))?;
 
         user::listen(fd, 128)
-            .map_err(|e| e.into())?;
+            .map_err(|e| StdError::from(e.to_string().len() as i32))?;
 
         Ok(Self { fd })
     }
@@ -182,7 +182,7 @@ impl TcpListener {
     /// Accept a new connection
     pub fn accept(&self) -> StdResult<TcpStream> {
         let fd = user::accept(self.fd)
-            .map_err(|e| e.into())?;
+            .map_err(|e| StdError::from(e.to_string().len() as i32))?;
 
         Ok(TcpStream { fd })
     }
@@ -190,7 +190,7 @@ impl TcpListener {
     /// Close the listener
     pub fn close(self) -> StdResult<()> {
         user::socket_close(self.fd)
-            .map_err(|e| e.into())
+            .map_err(|e| StdError::from(e.to_string().len() as i32))
     }
 
     /// Get the file descriptor
@@ -209,7 +209,7 @@ impl UdpSocket {
     /// Create a new UDP socket
     pub fn new() -> StdResult<Self> {
         let fd = user::socket(AddressFamily::IPv4, SocketType::Datagram)
-            .map_err(|e| e.into())?;
+            .map_err(|e| StdError::from(e.code()))?;
 
         Ok(Self { fd })
     }
@@ -218,20 +218,20 @@ impl UdpSocket {
     pub fn bind(&self, addr: &SocketAddr) -> StdResult<()> {
         let addr_abi = addr.to_abi();
         user::bind(self.fd, &addr_abi)
-            .map_err(|e| e.into())
+            .map_err(|e| StdError::from(e.code()))
     }
 
     /// Send data to a remote address
     pub fn send_to(&self, addr: &SocketAddr, buffer: &[u8]) -> StdResult<usize> {
         let addr_abi = addr.to_abi();
         user::send_to(self.fd, &addr_abi, buffer)
-            .map_err(|e| e.into())
+            .map_err(|e| StdError::from(e.code()))
     }
 
     /// Receive data from a remote address
     pub fn receive_from(&self, buffer: &mut [u8]) -> StdResult<(usize, SocketAddr)> {
         let (bytes, addr_abi) = user::receive_from(self.fd, buffer)
-            .map_err(|e| e.into())?;
+            .map_err(|e| StdError::from(e.code()))?;
 
         let addr = SocketAddr::from_abi(&addr_abi);
         Ok((bytes, addr))
@@ -240,7 +240,7 @@ impl UdpSocket {
     /// Close the socket
     pub fn close(self) -> StdResult<()> {
         user::socket_close(self.fd)
-            .map_err(|e| e.into())
+            .map_err(|e| StdError::from(e.to_string().len() as i32))
     }
 
     /// Get the file descriptor

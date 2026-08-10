@@ -6,5 +6,9 @@ license.workspace = true
 repository.workspace = true
 description = "Validated logical asset access for Syro OS applications"
 
+[dependencies]
+syro-assets-core = { path = "../syro-assets-core" }
+syro-fs = { path = "../syro-fs" }
+
 [lints]
 workspace = true

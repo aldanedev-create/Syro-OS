@@ -20,8 +20,9 @@
 #![feature(panic_info_message)]
 #![feature(asm_const)]
 #![deny(missing_docs)]
-#![deny(unsafe_code)]
+#![allow(unsafe_code)]
 
+#[macro_use]
 extern crate alloc;
 
 use core::ptr;
@@ -213,6 +214,7 @@ impl From<i32> for StdError {
 }
 
 /// Panic handler
+#[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
 #[panic_handler]
 fn panic_handler(info: &core::panic::PanicInfo) -> ! {
     if let Some(location) = info.location() {
@@ -226,11 +228,12 @@ fn panic_handler(info: &core::panic::PanicInfo) -> ! {
         log::error!("Panic message: {}", message);
     }
     loop {
-        unsafe { core::arch::x86_64::hlt(); }
+        unsafe { core::arch::asm!("hlt", options(nomem, nostack)); }
     }
 }
 
 /// Out of memory handler
+#[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
 #[alloc_error_handler]
 fn alloc_error_handler(layout: alloc::alloc::Layout) -> ! {
     log::error!("Out of memory: requested {} bytes with alignment {}",

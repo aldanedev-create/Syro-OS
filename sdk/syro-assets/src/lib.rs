@@ -15,6 +15,7 @@ mod image;
 mod path;
 mod sound;
 mod theme;
+pub mod runtime;
 
 pub use asset::{AssetEntry, AssetId, AssetKind, AssetManifest, FilesystemAssetProvider, ThemeId};
 pub use error::AssetError;
@@ -22,6 +23,7 @@ pub use icon::{Icon, IconSize};
 pub use image::ImageAsset;
 pub use sound::SoundAsset;
 pub use theme::{Color, SpacingScale, SyroTheme};
+pub use syro_assets_core::{ASSET_BROWSER_ICON, ASSET_EDITOR_ICON, ASSET_FILE_ICON, ASSET_FOLDER_ICON, ASSET_HOME_ICON, ASSET_TERMINAL_ICON, ASSET_WALLPAPER_DEFAULT, THEME_HIGH_CONTRAST, AssetId as CoreAssetId, ThemeData};
 
 /// Raw encoded data returned by an asset provider.
 #[derive(Clone, Debug)]

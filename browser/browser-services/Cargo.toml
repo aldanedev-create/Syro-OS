@@ -20,8 +20,6 @@ rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
 # Core dependencies
-core = { version = "0.0", package = "core" }
-alloc = { version = "0.0", package = "alloc" }
 
 # ABI and syscall
 syro-abi = { path = "../../abi/syro-abi", default-features = false }
@@ -51,8 +49,8 @@ sha2 = { version = "0.10", default-features = false }
 
 [features]
 default = ["alloc"]
-alloc = ["dep:alloc"]
-debug = ["log"]
+alloc = []
+debug = []
 pwa = []
 
 [profile.release]

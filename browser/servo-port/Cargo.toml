@@ -20,8 +20,6 @@ rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
 # Core dependencies
-core = { version = "0.0", package = "core" }
-alloc = { version = "0.0", package = "alloc" }
 
 # ABI and syscall
 syro-abi = { path = "../../abi/syro-abi", default-features = false }
@@ -50,7 +48,7 @@ wgpu = { version = "0.20", default-features = false, optional = true }
 [features]
 default = ["servo"]
 servo = ["dep:servo", "dep:servo-webxr", "dep:mozangle", "dep:font-kit", "dep:rustybuzz", "dep:wgpu"]
-debug = ["log"]
+debug = []
 
 [profile.release]
 opt-level = 3

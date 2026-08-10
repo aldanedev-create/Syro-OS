@@ -3,6 +3,8 @@
 //! This module provides panic handling for Rust code running
 //! in the Syro OS environment.
 
+#![allow(unsafe_code)]
+
 use core::panic::PanicInfo;
 use core::sync::atomic::{AtomicBool, Ordering};
 
@@ -75,6 +77,7 @@ pub fn reset_panic_state() {
 }
 
 /// Panic handler for the C runtime
+#[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos"))))]
 #[panic_handler]
 fn panic_handler(info: &PanicInfo) -> ! {
     // Use the custom panic hook if set
@@ -89,6 +92,7 @@ fn panic_handler(info: &PanicInfo) -> ! {
 }
 
 /// Out of memory handler
+#[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos"))))]
 #[alloc_error_handler]
 fn alloc_error_handler(layout: alloc::alloc::Layout) -> ! {
     log::error!("Out of memory: requested {} bytes with alignment {}",

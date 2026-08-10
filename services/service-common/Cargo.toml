@@ -19,10 +19,6 @@ all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
-# Core dependencies
-core = { version = "0.0", package = "core", optional = false }
-alloc = { version = "0.0", package = "alloc", optional = true }
-
 # ABI definitions
 syro-abi = { path = "../../abi/syro-abi", default-features = false }
 syro-syscall = { path = "../../abi/syro-syscall", default-features = false }
@@ -32,16 +28,16 @@ syro-std = { path = "../../runtime/libstd-port", default-features = false }
 serde = { version = "1.0", default-features = false, features = ["derive", "alloc"], optional = true }
 
 # Logging
-log = { version = "0.4", default-features = false }
+log = { version = "0.4", default-features = false, optional = true }
 
 # Synchronization
 spin = { version = "0.9", default-features = false }
 
 [features]
 default = ["alloc", "serde"]
-alloc = ["dep:alloc"]
+alloc = []
 serde = ["dep:serde"]
-debug = ["log"]
+debug = ["dep:log"]
 
 [profile.release]
 opt-level = 3

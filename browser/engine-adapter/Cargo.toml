@@ -20,8 +20,6 @@ rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
 # Core dependencies
-core = { version = "0.0", package = "core" }
-alloc = { version = "0.0", package = "alloc" }
 
 # ABI and syscall
 syro-abi = { path = "../../abi/syro-abi", default-features = false }
@@ -53,7 +51,7 @@ default = ["alloc", "mock"]
 alloc = ["dep:alloc", "url/alloc"]
 mock = ["reqwest", "scraper"]
 servo = []
-debug = ["log"]
+debug = []
 
 [profile.release]
 opt-level = 3
