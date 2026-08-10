@@ -5,11 +5,14 @@
 //! - Theme variants (light/dark)
 //! - Theme manager
 //! - Theme loading and switching
-use alloc::string::ToString;
-use crate::{Color, Font, Border, Shadow};
+
 use alloc::collections::BTreeMap;
 use alloc::string::String;
+use alloc::string::ToString;
 use alloc::sync::Arc;
+use alloc::vec::Vec;
+use crate::{Border, Color, Font, Shadow};
+use spin::{Lazy, RwLock};
 
 /// Theme variant
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -414,27 +417,36 @@ impl Default for ThemeManager {
     }
 }
 
-/// Global theme manager
-static mut THEME_MANAGER: ThemeManager = ThemeManager::new();
+/// Thread-safe lazy global theme manager instance
+static THEME_MANAGER: Lazy<RwLock<ThemeManager>> = Lazy::new(|| RwLock::new(ThemeManager::new()));
 
-/// Initialize the theme manager
+/// Re-initialize the global theme manager to default state
 pub fn init() {
-    unsafe {
-        THEME_MANAGER = ThemeManager::new();
-    }
+    *THEME_MANAGER.write() = ThemeManager::new();
 }
 
-/// Get the global theme manager
-pub fn manager() -> &'static mut ThemeManager {
-    unsafe { &mut THEME_MANAGER }
+/// Perform an operation with read access to the global `ThemeManager`
+pub fn with_manager<F, R>(f: F) -> R
+where
+    F: FnOnce(&ThemeManager) -> R,
+{
+    f(&THEME_MANAGER.read())
 }
 
-/// Get the current theme
+/// Perform an operation with write access to the global `ThemeManager`
+pub fn with_manager_mut<F, R>(f: F) -> R
+where
+    F: FnOnce(&mut ThemeManager) -> R,
+{
+    f(&mut THEME_MANAGER.write())
+}
+
+/// Get the current theme from the global manager
 pub fn current_theme() -> Arc<Theme> {
-    manager().current()
+    THEME_MANAGER.read().current()
 }
 
-/// Set the current theme
+/// Set the current theme on the global manager
 pub fn set_theme(name: &str) -> bool {
-    manager().set_theme(name)
+    THEME_MANAGER.write().set_theme(name)
 }

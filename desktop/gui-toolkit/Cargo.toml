@@ -26,8 +26,9 @@ syro-service-common = { path = "../../services/service-common", default-features
 # Desktop components
 syro-compositor = { path = "../compositor", default-features = false }
 
-# Memory management
+# Memory management & synchronization
 linked_list_allocator = { version = "0.10", default-features = false }
+spin = { version = "0.9", default-features = false, features = ["rwlock", "lazy"] }
 
 # Logging
 log = { version = "0.4", default-features = false }
