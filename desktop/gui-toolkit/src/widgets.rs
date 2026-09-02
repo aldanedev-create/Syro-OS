@@ -22,8 +22,7 @@ use core::cell::RefCell;
 use core::any::Any;
 use alloc::string::ToString;
 
-/// Widget ID
-#[derive(Debug, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct WidgetId(pub u64);
 
 impl WidgetId {
@@ -38,8 +37,7 @@ impl WidgetId {
     }
 }
 
-/// Widget state
-#[derive(Debug, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub struct WidgetState {
     /// Focused flag
     pub focused: bool,
@@ -103,8 +101,7 @@ pub enum Event {
     Custom(Box<dyn Any>),
 }
 
-/// Mouse button
-#[derive(Debug, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MouseButton {
     Left,
     Right,
@@ -114,7 +111,7 @@ pub enum MouseButton {
 }
 
 /// Key modifiers
-#[derive(Debug,  Copy, Default)]
+#[derive(Debug, Clone, Copy, Default)]
 pub struct KeyModifiers {
     pub shift: bool,
     pub ctrl: bool,
@@ -499,8 +496,9 @@ impl Layout for ContainerWidget {
             dpi_scale: context.dpi_scale,
         };
 
-        let results = if let Some(box_layout) = self.layout.downcast_ref::<crate::layout::BoxLayout>() {
-            box_layout.layout_children(self.base.children_mut(), &child_context)
+        let results = if let Some(box_layout) = (&*self.layout as &dyn Any)
+       .downcast_ref::<crate::layout::BoxLayout>()
+      { box_layout.layout_children(self.base.children_mut(), &child_context)
         } else {
             Vec::new()
         };

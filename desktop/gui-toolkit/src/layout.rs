@@ -12,7 +12,7 @@ use alloc::vec::Vec;
 use alloc::boxed::Box;
 use alloc::string::ToString;
 use alloc::format;
-
+use core::any::Any;
 
 use crate::{Rect, Size, Point, Padding, Margin, Alignment};
 
@@ -176,7 +176,7 @@ impl LayoutResult {
 }
 
 /// Layout trait for widgets
-pub trait Layout {
+pub trait Layout: Any {
     /// Get the preferred size of the widget
     fn preferred_size(&self, context: &LayoutContext) -> Size;
 
@@ -237,11 +237,11 @@ impl BoxLayout {
     }
 
     /// Layout children in the box
-    pub fn layout_children<T: Layout>(
-        &self,
-        children: &mut [T],
-        context: &LayoutContext,
-    ) -> Vec<LayoutResult> {
+    pub fn layout_children(
+       &self,
+       children: &mut [Box<dyn crate::Widget>],
+       context: &LayoutContext,
+       ) -> Vec<LayoutResult> {
         let mut results = Vec::with_capacity(children.len());
         let mut offset = 0;
         let spacing = self.spacing;
@@ -381,6 +381,28 @@ impl BoxLayout {
         results
     }
 }
+
+
+
+impl Layout for BoxLayout {
+    fn preferred_size(&self, _context: &LayoutContext) -> Size {
+        Size::new(
+            self.padding.left + self.padding.right,
+            self.padding.top + self.padding.bottom,
+        )
+    }
+
+    fn layout(&mut self, context: &LayoutContext) -> LayoutResult {
+        let size = context.constraints.clamp(context.available);
+
+        LayoutResult::success(
+            Point::new(0, 0),
+            size,
+        )
+    }
+}
+
+
 
 impl Default for BoxLayout {
     fn default() -> Self {
