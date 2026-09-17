@@ -1,19 +1,84 @@
-[workspace]
+workspace]
 resolver = "3"
 members = [
     "abi/syro-abi",
-    "boot/protocol",
+    "abi/syro-syscall",
+    "apps/examples/hello-window",
+    "apps/examples/notes",
+    "apps/file-manager",
+    "apps/package-installer",
+    "apps/security-center",
+    "apps/settings",
+    "apps/store",
+    "apps/system-monitor",
+    "apps/terminal",
+    "apps/text-editor",
+    "boot/https://github.com/aldanedev-create/Syro-OS",
     "boot/uefi-loader",
+    "browser/app",
+    "browser/browser-services",
+    "browser/engine-adapter",
+    "browser/servo-port",
+    "desktop/compositor",
+    "desktop/gui-toolkit",
+    "desktop/shell",
+    "desktop/window-manager",
+    "installer",
     "kernel",
+    "recovery",
+    "runtime/compatibility",
+    "runtime/crt",
+    "runtime/libstd-port",
+    "runtime/loader",
+    "sdk/cargo-syro",
     "sdk/syro-assets",
     "sdk/syro-assets-core",
     "sdk/syro-fs",
+    "sdk/syro-gui",
     "sdk/syro-i18n",
+    "sdk/syro-locale",
+    "sdk/syro-media",
+    "sdk/syro-net",
+    "sdk/syro-notify",
+    "sdk/syro-package",
+    "sdk/syro-sdk",
+    "sdk/syro-settings",
+    "sdk/syro-test",
+    "services/audio-service",
+    "services/init-service",
+    "services/localization-service",
+    "services/logging-service",
+    "services/login-service",
+    "services/network-service",
+    "services/notification-service",
+    "services/package-service",
+    "services/permission-service",
+    "services/service-common",
+    "services/session-service",
+    "services/storage-service",
+    "services/update-service",
+    "services/user-manager",
     "shell/syro-commands",
     "shell/syro-shell-adapter",
-    "sdk/syro-locale",
-    "services/localization-service",
+    "tests/browser",
+    "tests/hardware",
+    "tests/integration",
+    "tests/packages",
+    "tests/security",
+    "tests/unit",
+    "tools/run",
+    "tools/sign",
     "tools/xtask",
+]
+# Intentionally NOT workspace members:
+#  - apps/syro-helix     -> path-depends on third_party/helix, which is an
+#                            uninitialized submodule (see third_party/INTEGRATION_STATUS.md).
+#                            Add it back once that submodule is pinned and checked out.
+#  - sdk/templates/app   -> a cargo-generate template (name = "{{project-name}}"),
+#                            not a real crate; it is meant to be copied out, not built here.
+exclude = [
+    "apps/syro-helix",
+    "sdk/templates/app",
 ]
 default-members = [
     "abi/syro-abi",
@@ -25,48 +90,3 @@ default-members = [
 version = "0.1.0"
 authors = ["Syro OS Contributors"]
 edition = "2024"
-license = "Apache-2.0 OR MIT"
-repository = "https://github.com/aldanedev-create/Syro-Os-SC-"
-readme = "README.md"
-rust-version = "1.85"
-
-[workspace.lints.rust]
-unsafe_code = "warn"
-missing_docs = "warn"
-unreachable_pub = "warn"
-
-[profile.dev]
-opt-level = 0
-debug = true
-debug-assertions = true
-overflow-checks = true
-lto = false
-incremental = true
-codegen-units = 256
-panic = "abort"
-
-[profile.release]
-opt-level = 3
-debug = false
-debug-assertions = false
-overflow-checks = false
-lto = true
-panic = "abort"
-incremental = false
-codegen-units = 1
-strip = true
-
-
-[profile.kernel-dev]
-inherits = "dev"
-opt-level = 1
-panic = "abort"
-lto = false
-codegen-units = 16
-
-[profile.kernel-release]
-inherits = "release"
-opt-level = 3
-panic = "abort"
-lto = true
-strip = true
