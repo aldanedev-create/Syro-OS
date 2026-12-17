@@ -1,13 +1,15 @@
 [package]
-name = "syro-localization-service"
-version.workspace = true
-edition.workspace = true
-license.workspace = true
-repository.workspace = true
+name = "localization-service"
+version = "0.1.0"
+edition = "2024"
+autobins = false
+description = "Syro OS localization-service"
+license = "Apache-2.0 OR MIT"
+
+[[bin]]
+name = "localization-service"
+path = "src/main.rs"
 
 [dependencies]
-syro-i18n = { path = "../../sdk/syro-i18n" }
-syro-locale = { path = "../../sdk/syro-locale" }
-
-[lints]
-workspace = true
+syro-crt = { path = "../../runtime/crt" }
+syro-service = { path = "../service-common" }

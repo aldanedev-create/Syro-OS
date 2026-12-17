@@ -6,22 +6,12 @@ autolib = false
 autotests = false
 description = "UEFI boot stage for Syro OS"
 license = "Apache-2.0 OR MIT"
-repository = "https://github.com/aldanedev-create/Syro-Os-SC-"
 
 [[bin]]
 name = "BOOTX64"
 path = "src/main.rs"
 
 [dependencies]
-log = { version = "0.4", default-features = false }
-uefi = { version = "0.28", default-features = false, features = ["logger"] }
+uefi = { version = "0.28", default-features = false }
 syro-boot-protocol = { path = "../protocol", default-features = false }
 syro-kernel = { path = "../../kernel", default-features = false }
-[profile.dev]
-panic = "abort"
-
-[profile.release]
-panic = "abort"
-
-[lints]
-workspace = true

@@ -1,0 +1,63 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0002 "UEFI QEMU HARDDISK QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+BdsDxe: starting Boot0002 "UEFI QEMU HARDDISK QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+[loader] Syro OS UEFI loader 0.1.0
+[loader] GOP framebuffer 1280x800 stride=1280 addr=0x80000000
+[loader] ACPI RSDP at 0x1f77e000
+[loader] cmdline from \syro.cmd (29 bytes)
+[loader] initrd loaded: 2011805 bytes at 0x1c48e000
+[loader] exiting boot services...
+[loader] memory map: 126 regions
+[loader] handoff to kernel
+Syro OS kernel 0.1.0 (x86_64)
+
+  ===============================================
+   Syro OS 0.1.0  (x86_64 UEFI)
+  ===============================================
+[boot] bootloader: Syro UEFI
+[boot] memory: 437 usable MiB, 126 map regions
+[boot] framebuffer: 1280x800 pitch=5120 bpp=32 @ 0x80000000
+[boot] rsdp=0x1f77e000 initrd=0x1c48e000 (2011805 bytes) cmdline=syro desktop=1 loglevel=info
+
+[cpu] GDT/IDT/PIC/PIT initialized (100 Hz)
+[mem] frame allocator: 436 MiB free of 437 MiB
+[mem] kernel page tables @ 0x100000
+[mem] kernel heap: 32768 KiB (0 KiB used)
+[acpi] FADT pm1a=0x604 pm1b=0x0 slp_typ=0 dsdt=0x1f77a000
+[virtio] virtio-blk io=0x6000 capacity=65536 sectors (32 MiB)
+[fs] mounted SyroFS: 8192 blocks, root inode 1, size=179
+[fs] ramfs root populated from initrd: 68 entries
+[input] PS/2 keyboard/mouse + serial input initialized
+[virtio] virtio-net io=0x60e0 mac=52:54:00:12:34:56
+[init] spawned /bin/init-service as PID 1
+[init] entering scheduler
+[init] PID 1 starting (cmdline: syro desktop=1 loglevel=info
+)
+[log] ready (port 1)
+[init] logging-service healthy (pid 2)
+[storage] ready (port 3)
+[init] storage-service healthy (pid 3)
+[perm] ready (port 4)
+[init] permission-service healthy (pid 4)
+[users] ready (port 5)
+[init] user-manager healthy (pid 5)
+[session] ready (port 6)
+[init] session-service healthy (pid 6)
+[login] ready (port 7)
+[init] login-service healthy (pid 7)
+[network-service] ip=10.0.2.15 gw=10.0.2.2
+[net] ready (port 8)
+[init] network-service healthy (pid 8)
+[notify] ready (port 9)
+[init] notification-service healthy (pid 9)
+[pkg] ready (port 10)
+[init] package-service healthy (pid 10)
+[audio] ready (port 11)
+[init] audio-service healthy (pid 11)
+[update] ready (port 12)
+[init] update-service healthy (pid 12)
+[i18n] ready (port 13)
+[init] localization-service healthy (pid 13)
+[init] all services healthy
+[init] session started for root
+[init] compositor started as pid 14
+[compositor] ready - awaiting sign-in

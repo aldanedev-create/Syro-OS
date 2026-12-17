@@ -543,3 +543,15 @@ TAGS
 .github/ISSUE_TEMPLATE/
 .github/CODEOWNERS
 !.github/copilot-instructions.md
+
+# Preserve smoke test evidence logs
+!evidence/*.log
+
+# Generated Syro runtime textures are build inputs that are committed for
+# reproducible builds, so do not ignore this specific generated directory.
+!assets/generated/
+!assets/generated/**
+
+# CI is part of the deliverable, not a local artifact.
+!.github/workflows/
+!.github/workflows/ci.yml

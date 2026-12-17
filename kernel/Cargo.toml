@@ -4,38 +4,12 @@ version = "0.1.0"
 edition = "2024"
 autobins = false
 autotests = false
-authors = ["Syro OS Contributors"]
-description = "Syro OS kernel - the core of the operating system"
+description = "Syro OS kernel"
 license = "Apache-2.0 OR MIT"
-repository = "https://github.com/syro-os/syro-os"
-documentation = "https://docs.syro-os.org/kernel"
-readme = "README.md"
-keywords = ["kernel", "os", "operating-system", "rust", "no-std"]
-categories = ["no-std", "os", "embedded"]
-
-[package.metadata]
-cargo-xtask = { path = "../tools/xtask" }
-
-[package.metadata.docs.rs]
-all-features = true
-rustdoc-args = ["--cfg", "docsrs"]
 
 [lib]
 path = "src/lib.rs"
 
 [dependencies]
 syro-boot-protocol = { path = "../boot/protocol", default-features = false }
-
-# Features
-[features]
-default = ["serial"]
-serial = []
-
-[profile.dev]
-panic = "abort"
-
-[profile.release]
-panic = "abort"
-
-[lints]
-rust = { unsafe_code = "warn", missing_docs = "warn" }
+syro-abi = { path = "../abi/syro-abi" }

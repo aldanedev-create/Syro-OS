@@ -1,0 +1,3 @@
+# Maintainers of the shared syscall ABI.
+# Changes to repr(C) structures or syscall numbers require review.
+- syro-os-maintainers

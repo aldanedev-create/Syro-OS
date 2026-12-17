@@ -202,3 +202,5 @@ docs/ linguist-documentation=true
 tests/ linguist-test=true
 *.test.rs linguist-test=true
 *.spec.rs linguist-test=true
+# Generated Syro runtime textures (SYRTEX01) are binary, not LaTeX source.
+assets/generated/**/*.tex binary

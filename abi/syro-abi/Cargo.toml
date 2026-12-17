@@ -2,38 +2,8 @@
 name = "syro-abi"
 version = "0.1.0"
 edition = "2024"
-authors = ["Syro OS Contributors"]
-description = "Syro OS Application Binary Interface definitions"
+description = "Syro OS syscall ABI shared by kernel and userland"
 license = "Apache-2.0 OR MIT"
-repository = "https://github.com/syro-os/syro-os"
-documentation = "https://docs.syro-os.org/abi"
-readme = "README.md"
-keywords = ["abi", "syscall", "ipc", "kernel", "syro"]
-categories = ["os", "embedded", "no-std"]
 
-[package.metadata]
-cargo-xtask = { path = "../../tools/xtask" }
-
-[package.metadata.docs.rs]
-all-features = true
-rustdoc-args = ["--cfg", "docsrs"]
-
-[dependencies]
-libm = { version = "0.2", default-features = false, optional = true }
-
-# Serialization (optional)
-serde = { version = "1.0", default-features = false, features = ["derive"], optional = true }
-serde_repr = { version = "0.1", optional = true }
-
-# No-std support
-bitflags = { version = "2.4", default-features = false }
-spin = { version = "0.9", default-features = false }
-
-[features]
-default = ["serde"]
-alloc = []
-serde = ["dep:serde", "dep:serde_repr"]
-std = ["serde", "alloc"]
-
-[lints]
-rust = { unsafe_code = "warn", missing_docs = "warn" }
+[lib]
+path = "src/lib.rs"

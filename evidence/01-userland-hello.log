@@ -1,0 +1,37 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: failed to load Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x4,0x0): Not Found
+BdsDxe: loading Boot0002 "UEFI QEMU HARDDISK QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+BdsDxe: starting Boot0002 "UEFI QEMU HARDDISK QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+[loader] Syro OS UEFI loader 0.1.0
+[loader] GOP framebuffer 1280x800 stride=1280 addr=0x80000000
+[loader] ACPI RSDP at 0x1f77e000
+[loader] cmdline from \syro.cmd (29 bytes)
+[loader] initrd loaded: 12741 bytes at 0x1c47c000
+[loader] exiting boot services...
+[loader] memory map: 128 regions
+[loader] handoff to kernel
+Syro OS kernel 0.1.0 (x86_64)
+
+  ===============================================
+   Syro OS 0.1.0  (x86_64 UEFI)
+  ===============================================
+[boot] bootloader: Syro UEFI
+[boot] memory: 436 usable MiB, 128 map regions
+[boot] framebuffer: 1280x800 pitch=5120 bpp=32 @ 0x80000000
+[boot] rsdp=0x1f77e000 initrd=0x1c47c000 (12741 bytes) cmdline=syro loglevel=info desktop=1
+
+[cpu] GDT/IDT/PIC/PIT initialized (100 Hz)
+[mem] frame allocator: 436 MiB free of 436 MiB
+[mem] kernel page tables @ 0x100000
+[mem] kernel heap: 8192 KiB (0 KiB used)
+[acpi] FADT pm1a=0x604 pm1b=0x0 slp_typ=0 dsdt=0x1f77a000
+[virtio] virtio-blk io=0x6000 capacity=65536 sectors (32 MiB)
+[fs] formatting SyroFS on /dev/vblk0 (8192 blocks)
+[fs] ramfs root populated from initrd: 2 entries
+[input] PS/2 keyboard/mouse + serial input initialized
+[virtio] virtio-net io=0x60e0 mac=52:54:00:12:34:56
+[init] scheduler ready
+[init] syscall MSRs ready
+[init] spawning init-service
+[init] spawned /bin/init-service as PID 1
+[init] entering scheduler
+hello from userland, pid=1

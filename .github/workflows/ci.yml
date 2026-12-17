@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  build-and-smoke-test:
+    name: Build and two-boot smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install host tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            qemu-system-x86 ovmf mtools dosfstools python3-pil
+
+      - name: Install pinned Rust toolchain
+        # rustup reads rust-toolchain.toml and installs the pinned nightly,
+        # components and targets automatically when invoked in the repo.
+        run: rustup show
+
+      - name: Build all components
+        run: cargo xtask build --component all
+
+      - name: Create boot image
+        run: cargo xtask image
+
+      - name: Run two-boot smoke test
+        run: cargo xtask test --timeout 90
+
+      - name: Upload boot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: syro-boot-logs
+          path: |
+            target/syro/serial-test1.log
+            target/syro/serial-test2.log
+          if-no-files-found: warn

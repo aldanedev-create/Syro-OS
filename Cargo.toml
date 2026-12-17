@@ -1,33 +1,55 @@
-workspace]
+[workspace]
 resolver = "3"
+
+# Crates that are part of the working, verified Syro OS build.
+# See PROGRESS.md for the status of the remaining crates that are excluded
+# while they are being ported to the freestanding userland/kernel ABI.
 members = [
     "abi/syro-abi",
-    "abi/syro-syscall",
+    "boot/protocol",
+    "boot/uefi-loader",
+    "kernel",
+    "runtime/crt",
+    "services/init-service",
+    "services/logging-service",
+    "services/storage-service",
+    "services/permission-service",
+    "services/user-manager",
+    "services/session-service",
+    "services/login-service",
+    "services/network-service",
+    "services/notification-service",
+    "services/package-service",
+    "services/audio-service",
+    "services/update-service",
+    "services/localization-service",
+    "shell/syro-commands",
+    "desktop/compositor",
+    "tools/xtask",
+]
+
+exclude = [
+    # Third-party dependent / not yet ported to the freestanding build.
     "apps/examples/hello-window",
     "apps/examples/notes",
     "apps/file-manager",
-    "apps/package-installer",
-    "apps/security-center",
     "apps/settings",
-    "apps/store",
     "apps/system-monitor",
     "apps/terminal",
     "apps/text-editor",
-    "boot/https://github.com/aldanedev-create/Syro-OS",
-    "boot/uefi-loader",
+    "apps/package-installer",
+    "apps/security-center",
+    "apps/store",
+    "apps/syro-helix",
     "browser/app",
     "browser/browser-services",
     "browser/engine-adapter",
     "browser/servo-port",
-    "desktop/compositor",
-    "desktop/gui-toolkit",
     "desktop/shell",
     "desktop/window-manager",
     "installer",
-    "kernel",
     "recovery",
     "runtime/compatibility",
-    "runtime/crt",
     "runtime/libstd-port",
     "runtime/loader",
     "sdk/cargo-syro",
@@ -44,21 +66,7 @@ members = [
     "sdk/syro-sdk",
     "sdk/syro-settings",
     "sdk/syro-test",
-    "services/audio-service",
-    "services/init-service",
-    "services/localization-service",
-    "services/logging-service",
-    "services/login-service",
-    "services/network-service",
-    "services/notification-service",
-    "services/package-service",
-    "services/permission-service",
-    "services/service-common",
-    "services/session-service",
-    "services/storage-service",
-    "services/update-service",
-    "services/user-manager",
-    "shell/syro-commands",
+    "sdk/templates/app",
     "shell/syro-shell-adapter",
     "tests/browser",
     "tests/hardware",
@@ -68,25 +76,16 @@ members = [
     "tests/unit",
     "tools/run",
     "tools/sign",
-    "tools/xtask",
-]
-# Intentionally NOT workspace members:
-#  - apps/syro-helix     -> path-depends on third_party/helix, which is an
-#                            uninitialized submodule (see third_party/INTEGRATION_STATUS.md).
-#                            Add it back once that submodule is pinned and checked out.
-#  - sdk/templates/app   -> a cargo-generate template (name = "{{project-name}}"),
-#                            not a real crate; it is meant to be copied out, not built here.
-exclude = [
-    "apps/syro-helix",
-    "sdk/templates/app",
-]
-default-members = [
-    "abi/syro-abi",
-    "boot/protocol",
-    "tools/xtask",
 ]
 
 [workspace.package]
 version = "0.1.0"
 authors = ["Syro OS Contributors"]
 edition = "2024"
+
+[profile.release]
+opt-level = 2
+debug = false
+strip = "symbols"
+panic = "abort"
+lto = false

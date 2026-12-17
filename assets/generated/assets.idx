@@ -1,0 +1,52 @@
+# kind|id|source|runtime|role
+wallpaper|adam-birkett-75EFpyXu3Wg-unsplash|assets/wallpapers/adam-birkett-75EFpyXu3Wg-unsplash.jpg|assets/generated/wallpapers/adam-birkett-75EFpyXu3Wg-unsplash.tex|wal:0
+wallpaper|andrew-pons-lylCw4zcA7I-unsplash|assets/wallpapers/andrew-pons-lylCw4zcA7I-unsplash.jpg|assets/generated/wallpapers/andrew-pons-lylCw4zcA7I-unsplash.tex|wal:1
+wallpaper|daniel-olah-04RhrsalOmU-unsplash|assets/wallpapers/daniel-olah-04RhrsalOmU-unsplash.jpg|assets/generated/wallpapers/daniel-olah-04RhrsalOmU-unsplash.tex|wal:2
+wallpaper|daniel-olah-HNkgPFBShSw-unsplash|assets/wallpapers/daniel-olah-HNkgPFBShSw-unsplash.jpg|assets/generated/wallpapers/daniel-olah-HNkgPFBShSw-unsplash.tex|wal:3
+wallpaper|fabrice-villard-Jrl_UQcZqOc-unsplash|assets/wallpapers/fabrice-villard-Jrl_UQcZqOc-unsplash.jpg|assets/generated/wallpapers/fabrice-villard-Jrl_UQcZqOc-unsplash.tex|wal:4
+wallpaper|ian-dooley-hpTH5b6mo2s-unsplash|assets/wallpapers/ian-dooley-hpTH5b6mo2s-unsplash.jpg|assets/generated/wallpapers/ian-dooley-hpTH5b6mo2s-unsplash.tex|wal:5
+wallpaper|jake-blucker-tMzCrBkM99Y-unsplash|assets/wallpapers/jake-blucker-tMzCrBkM99Y-unsplash.jpg|assets/generated/wallpapers/jake-blucker-tMzCrBkM99Y-unsplash.tex|wal:6
+wallpaper|james-donaldson-toPRrcyAIUY-unsplash|assets/wallpapers/james-donaldson-toPRrcyAIUY-unsplash.jpg|assets/generated/wallpapers/james-donaldson-toPRrcyAIUY-unsplash.tex|wal:7
+wallpaper|joel-filipe-QwoNAhbmLLo-unsplash|assets/wallpapers/joel-filipe-QwoNAhbmLLo-unsplash.jpg|assets/generated/wallpapers/joel-filipe-QwoNAhbmLLo-unsplash.tex|wal:8
+wallpaper|jordan-mcqueen-u9tAl8WR3DI-unsplash|assets/wallpapers/jordan-mcqueen-u9tAl8WR3DI-unsplash.jpg|assets/generated/wallpapers/jordan-mcqueen-u9tAl8WR3DI-unsplash.tex|wal:9
+wallpaper|mado-el-khouly-MA8YoAoKpfY-unsplash|assets/wallpapers/mado-el-khouly-MA8YoAoKpfY-unsplash.jpg|assets/generated/wallpapers/mado-el-khouly-MA8YoAoKpfY-unsplash.tex|wal:10
+wallpaper|sam-ferrara-dKJXkKCF2D8-unsplash|assets/wallpapers/sam-ferrara-dKJXkKCF2D8-unsplash.jpg|assets/generated/wallpapers/sam-ferrara-dKJXkKCF2D8-unsplash.tex|wal:11
+wallpaper|samuele-errico-piccarini-t4OxCpKie70-unsplash (1)|assets/wallpapers/samuele-errico-piccarini-t4OxCpKie70-unsplash (1).jpg|assets/generated/wallpapers/samuele-errico-piccarini-t4OxCpKie70-unsplash_(1).tex|wal:12
+wallpaper|samuele-errico-piccarini-t4OxCpKie70-unsplash|assets/wallpapers/samuele-errico-piccarini-t4OxCpKie70-unsplash.jpg|assets/generated/wallpapers/samuele-errico-piccarini-t4OxCpKie70-unsplash.tex|wal:13
+wallpaper|shifaaz-shamoon-oR0uERTVyD0-unsplash|assets/wallpapers/shifaaz-shamoon-oR0uERTVyD0-unsplash.jpg|assets/generated/wallpapers/shifaaz-shamoon-oR0uERTVyD0-unsplash.tex|wal:14
+wallpaper|will-turner-KWzUuVg7U-0-unsplash|assets/wallpapers/will-turner-KWzUuVg7U-0-unsplash.jpg|assets/generated/wallpapers/will-turner-KWzUuVg7U-0-unsplash.tex|wal:15
+icon|battery-charge|assets/icons/battery-charge.png|assets/generated/icons/battery-charge.tex|icon-ui
+icon|browser|assets/icons/browser.png|assets/generated/icons/browser.tex|icon-ui
+icon|computer|assets/icons/computer.png|assets/generated/icons/computer.tex|icon-ui
+icon|distributedcloudblockchaintechnologynetworkconnection_95916|assets/icons/distributedcloudblockchaintechnologynetworkconnection_95916.png|assets/generated/icons/distributedcloudblockchaintechnologynetworkconnection_95916.tex|icon-ui
+icon|file|assets/icons/file.png|assets/generated/icons/file.tex|icon-ui
+icon|folder|assets/icons/folder.png|assets/generated/icons/folder.tex|icon-ui
+icon|home folder|assets/icons/home folder.jpg|assets/generated/icons/home_folder.tex|icon-ui
+icon|iconfinder-bellnotificationsnoticenotifyalert-3993856_112639|assets/icons/iconfinder-bellnotificationsnoticenotifyalert-3993856_112639.png|assets/generated/icons/iconfinder-bellnotificationsnoticenotifyalert-3993856_112639.tex|icon-ui
+icon|image|assets/icons/image.png|assets/generated/icons/image.tex|icon-ui
+icon|pdf|assets/icons/pdf.png|assets/generated/icons/pdf.tex|icon-ui
+icon|terminal|assets/icons/terminal.png|assets/generated/icons/terminal.tex|icon-ui
+icon|text-editor|assets/icons/text-editor.png|assets/generated/icons/text-editor.tex|icon-ui
+icon|text-format|assets/icons/text-format.png|assets/generated/icons/text-format.tex|icon-ui
+icon|text|assets/icons/text.png|assets/generated/icons/text.tex|icon-ui
+icon|trash can|assets/icons/trash can.png|assets/generated/icons/trash_can.tex|icon-ui
+icon|volumecontrol_120585|assets/icons/volumecontrol_120585.png|assets/generated/icons/volumecontrol_120585.tex|icon-ui
+theme-preview|theme 1|assets/themes/theme 1.jpg|assets/generated/themes/theme_1.tex|theme-preview
+theme-preview|theme 2|assets/themes/theme 2.jpg|assets/generated/themes/theme_2.tex|theme-preview
+theme-preview|theme 3|assets/themes/theme 3.jpg|assets/generated/themes/theme_3.tex|theme-preview
+theme-preview|theme 4|assets/themes/theme 4.jpg|assets/generated/themes/theme_4.tex|theme-preview
+theme-preview|theme 5|assets/themes/theme 5.jpg|assets/generated/themes/theme_5.tex|theme-preview
+theme-preview|theme 6|assets/themes/theme 6.jpg|assets/generated/themes/theme_6.tex|theme-preview
+theme-preview|theme 7|assets/themes/theme 7.jpg|assets/generated/themes/theme_7.tex|theme-preview
+theme|high-contrast|assets/themes/high-contrast.toml||theme-def
+translation|en|assets/translations/en/syro-settings.po||i18n:en
+translation|en-JM|assets/translations/en-JM/syro-settings.po||i18n:en-JM
+ambient-sound|11325622-bird-sounds-241394|assets/sounds/11325622-bird-sounds-241394.mp3||audio:11325622-bird-sounds-241394
+login-sound|47313572-startup-sound-variation-1-315896|assets/sounds/47313572-startup-sound-variation-1-315896.mp3||audio:47313572-startup-sound-variation-1-315896
+login-sound|47313572-startup-sound-variation-fast-315898|assets/sounds/47313572-startup-sound-variation-fast-315898.mp3||audio:47313572-startup-sound-variation-fast-315898
+notification-sound|47313572-ui-pop-sound-316482|assets/sounds/47313572-ui-pop-sound-316482.mp3||audio:47313572-ui-pop-sound-316482
+ambient-sound|dragon-studio-fire-crackling-sounds-427410|assets/sounds/dragon-studio-fire-crackling-sounds-427410.mp3||audio:dragon-studio-fire-crackling-sounds-427410
+error-sound|eritnhut1992-funny-sounds-363152|assets/sounds/eritnhut1992-funny-sounds-363152.mp3||audio:eritnhut1992-funny-sounds-363152
+sound|freesound_community-agua1wav-85673|assets/sounds/freesound_community-agua1wav-85673.mp3||audio:freesound_community-agua1wav-85673
+system-info-sound|lubecin123-info-computer-sound-299367|assets/sounds/lubecin123-info-computer-sound-299367.mp3||audio:lubecin123-info-computer-sound-299367
+ambient-sound|nils_vega-river-sounds-547976|assets/sounds/nils_vega-river-sounds-547976.mp3||audio:nils_vega-river-sounds-547976
